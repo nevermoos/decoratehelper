@@ -1,0 +1,80 @@
+sequenceDiagram
+    actor U as 用户
+    participant SV as ScanView
+    participant SVM as ScanViewModel
+    participant AR as ARSessionManager
+    participant FPV as FurniturePanelViewModel
+    participant CAT as FurnitureCatalog
+    participant PV as PlacementViewModel
+    participant PI as PlacementInteractor
+    participant RS as ResultViewModel
+    participant AIS as AIEnhanceService
+    participant CAP as CaptureService
+    participant API as APIClient
+
+    U->>SV: 进入扫描页
+    SV->>SVM: bind(AR)
+    SVM->>AR: start()
+    AR-->>SVM: isScanning=true, planeCount 递增
+    SVM-->>SV: 显示"正在检测平面" + 平面高亮
+
+    U->>SV: 底部面板选"桌子"
+    SV->>FPV: select(.table)
+    FPV->>CAT: item(for:.table)
+    CAT-->>FPV: FurnitureItem(120×60×75cm)
+    FPV-->>SV: 高亮选中
+
+    U->>SV: 点击平面放置
+    SV->>PV: place(item, at planeCenter)
+    PV->>AR: add(entity, at)
+    AR-->>SV: 真实尺寸家具出现在平面
+
+    U->>SV: 拖拽 / 单指旋转 / 双指捏合
+    SV->>PI: attachGestures(entity)
+    U->>PI: 手势事件
+    PI->>AR: translate/rotate/scale(entity)
+    AR-->>SV: 流畅更新
+
+    U->>SV: 点击"拍照"
+    SV->>CAP: capture(arView)
+    CAP-->>SV: UIImage(含家具+实景)
+
+    U->>SV: 点击"生成效果图"
+    SV->>RS: generate(from arView)
+    RS->>AIS: enhancePreview(from)
+    AIS->>CAP: capture(arView)
+    CAP-->>AIS: UIImage
+    AIS->>API: enhance(image)
+    alt useMock=true（默认）
+        API-->>AIS: 原图作为效果图
+    else useMock=false
+        API-->>AIS: 网络返回效果图（失败→离线兜底原图）
+    end
+    AIS-->>RS: Result.success(UIImage) / .failure(AppError)
+    RS-->>SV: 跳转 ResultView 展示
+    U->>SV: 结果页 保存 / 重试
+    SV->>RS: save() / retry()
+
+---
+
+sequenceDiagram
+    actor U as 用户
+    participant S as Siri
+    participant IH as IntentHandler(Intents target)
+    participant IH2 as IntentHandling(App 侧)
+    participant FPV as FurniturePanelViewModel
+    participant CAP as CaptureService
+
+    Note over U,S: "用 decorateHelper 放一张桌子"
+    U->>S: 语音触发 PlaceFurnitureIntent
+    S->>IH: handle(intent)
+    IH->>IH2: onPlace(.table)
+    IH2->>FPV: select(.table) → 驱动 UI 选中并放置
+    FPV-->>S: 完成回执
+
+    Note over U,S: "用 decorateHelper 拍张预览"
+    U->>S: 语音触发 CapturePreviewIntent
+    S->>IH: handle(intent)
+    IH->>IH2: onCapture()
+    IH2->>CAP: capture(arView)
+    CAP-->>S: 截图完成回执
