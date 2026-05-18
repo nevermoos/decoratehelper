@@ -44,6 +44,13 @@ struct ResultView: View {
                     }
                     .padding(.horizontal)
 
+                    if let msg = vm.saveMessage {
+                        Text(msg)
+                            .font(.footnote)
+                            .foregroundStyle(msg.hasPrefix("已保存") ? .green : .orange)
+                            .padding(.horizontal)
+                    }
+
                     Button("返回扫描") { onDone() }
                         .padding(.bottom)
                 }

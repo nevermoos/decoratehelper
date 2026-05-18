@@ -17,9 +17,9 @@ An iOS app that uses **ARKit + RealityKit + AI** to help you preview interior-de
 | Network | `Sources/App/Network` | `APIClient` wraps the AI render request (mock/real switch) and error mapping. |
 | Business Logic | `Sources/App/Business` | AR session management, plane visualization, furniture data model & procedural generation, placement interaction, capture & AI orchestration, and all ViewModels. |
 | UI | `Sources/App/UI` | SwiftUI views (scan, furniture panel, properties panel, result), design tokens, and glassmorphism components. |
-| Siri Intent Handling | `Sources/Shared` + `Sources/Intents` | Pure-code `PlaceFurnitureIntent` / `CapturePreviewIntent` and their response classes; an Intents extension handles the intents (P0 is a skeleton; cross-process driving of the App is P1). |
+| Siri Intent Handling | `Sources/Shared` + `Sources/App/IntentsApp` | Pure-code `PlaceFurnitureIntent` / `CapturePreviewIntent` and their response classes; handled in-app by `IntentHandling` via `.onContinueUserActivity` (P0 is a skeleton; cross-process driving of the App is P1). |
 
-The shared intent definitions (`Sources/Shared`) are compiled into **both** the App and Intents targets, avoiding the fragile `.intentdefinition` approach.
+The shared intent definitions (`Sources/Shared`) are compiled into the main App (the previously separate Intents extension target has been merged into the App).
 
 ## Tech Stack
 
@@ -33,11 +33,10 @@ The shared intent definitions (`Sources/Shared`) are compiled into **both** the 
 ```
 decorateHelper/
 ├── generate_xcodeproj.rb        # Generate the Xcode project with Ruby + xcodeproj (no XcodeGen needed)
-├── Config/                      # Info.plist for App / Intents
+├── Config/                      # App Info.plist (incl. NSUserActivityTypes declaring intent support)
 ├── Sources/
-│   ├── App/                     # Main app (network / business / UI layers)
-│   ├── Intents/                 # Siri intent handling extension
-│   └── Shared/                  # Cross-target intent & response definitions
+│   ├── App/                     # Main app (network / business / UI layers / Siri intent handling)
+│   └── Shared/                  # Intent & response definitions (pure-code INIntent subclasses)
 ├── Tests/                       # Unit tests (Dimensions / FurnitureCatalog / APIClient)
 └── docs/                        # Architecture design, class diagram, sequence diagram
 ```
@@ -52,7 +51,7 @@ decorateHelper/
    ```
 2. Open `decorateHelper.xcodeproj` in Xcode.
 3. Select a **physical device** (ARKit needs a real camera; simulator AR support is limited).
-4. Configure signing: for targets `decorateHelper` and `decorateHelperIntents` set Team / Bundle Identifier (`com.decoratehelper` and `com.decoratehelper.intents`).
+4. Configure signing: for target `decorateHelper` set Team / Bundle Identifier (`com.decoratehelper`).
 5. Press `⌘R` to run on the device.
 
 ### Command-line build check (CI / headless)

@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>AIEndpointAPIKey</key>
+	<string></string>
+	<key>AIEndpointBaseURL</key>
+	<string></string>
+	<key>AI_USE_MOCK</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleExecutable</key>
@@ -20,19 +26,18 @@
 	<string>1</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>UILaunchScreen</key>
-	<dict/>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>需要访问摄像头以扫描房间并实时放置虚拟家具</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>需要相册权限以保存 AI 生成的装修效果图</string>
-	<key>AI_USE_MOCK</key>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>PlaceFurnitureIntent</string>
+		<string>CapturePreviewIntent</string>
+	</array>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
-	<key>AIEndpointBaseURL</key>
-	<string></string>
-	<key>AIEndpointAPIKey</key>
-	<string></string>
+	<key>UILaunchScreen</key>
+	<dict/>
 </dict>
 </plist>

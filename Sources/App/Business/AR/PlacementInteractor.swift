@@ -11,9 +11,10 @@ final class PlacementInteractor {
         self.arView = arView
     }
 
-    /// 安装 RealityKit 内置手势（单指拖拽、旋转、双指捏合缩放）。
+    /// 安装 RealityKit 内置拖拽手势，使已放置家具可被拖动移动。
+    /// （旋转/缩放仍由属性面板的滑块控制，避免与手势冲突。）
     func attachGestures(to entity: ModelEntity) {
-        _ = arView?.installGestures([.translation, .rotation, .scale], for: entity)
+        _ = arView?.installGestures([.translation], for: entity)
         selected = entity
     }
 

@@ -4,8 +4,13 @@
 # generate_xcodeproj.rb
 # 用 Ruby + xcodeproj 生成标准 Xcode 工程（无需 XcodeGen）。
 # 生成：decorateHelper.xcodeproj
-#   - decorateHelper      (iOS Application, 主 App target)
-#   - decorateHelperIntents (iOS App Extension, Siri 意图处理 target)
+#   - decorateHelper (iOS Application, 主 App target，含 Siri 意图处理)
+#   - decorateHelperTests (iOS Unit Test)
+#
+# 说明：原 decorateHelperIntents（Siri 意图扩展）已并入主 App：
+#   - 意图定义（Sources/Shared）仅编入主 App；
+#   - 意图处理由 Sources/App/IntentsApp/IntentHandling.swift 在 App 内完成
+#     （donate + .onContinueUserActivity 分发到真实业务闭包）。
 #
 # 用法：ruby generate_xcodeproj.rb
 # 之后：xcodebuild -project decorateHelper.xcodeproj -scheme decorateHelper \
@@ -21,30 +26,25 @@ PROJECT_NAME = 'decorateHelper'
 PROJECT_PATH = File.join(ROOT, "#{PROJECT_NAME}.xcodeproj")
 
 APP_SOURCES   = File.join(ROOT, 'Sources/App')
-INTENTS_SOURCES = File.join(ROOT, 'Sources/Intents')
 SHARED_SOURCES  = File.join(ROOT, 'Sources/Shared')
 TESTS_SOURCES   = File.join(ROOT, 'Tests')
 RESOURCES_DIR = File.join(ROOT, 'Sources/App/Resources')
 CONFIG_DIR    = File.join(ROOT, 'Config')
 
 APP_PLIST     = 'Config/App-Info.plist'
-INTENTS_PLIST = 'Config/Intents-Info.plist'
 
 APP_BUNDLE_ID     = 'com.decoratehelper'
-INTENTS_BUNDLE_ID = 'com.decoratehelper.intents'
 
 # ---------------------------------------------------------------------------
 # 防御性检查：关键目录/文件存在
 # ---------------------------------------------------------------------------
 missing = []
 missing << APP_SOURCES   unless Dir.exist?(APP_SOURCES)
-missing << INTENTS_SOURCES unless Dir.exist?(INTENTS_SOURCES)
 missing << SHARED_SOURCES  unless Dir.exist?(SHARED_SOURCES)
 missing << TESTS_SOURCES   unless Dir.exist?(TESTS_SOURCES)
 missing << RESOURCES_DIR unless Dir.exist?(RESOURCES_DIR)
 missing << CONFIG_DIR    unless Dir.exist?(CONFIG_DIR)
 missing << File.join(ROOT, APP_PLIST)     unless File.exist?(File.join(ROOT, APP_PLIST))
-missing << File.join(ROOT, INTENTS_PLIST) unless File.exist?(File.join(ROOT, INTENTS_PLIST))
 unless missing.empty?
   warn "[generate_xcodeproj] 缺少必要路径，无法生成工程：\n  - #{missing.join("\n  - ")}"
   warn '[generate_xcodeproj] 请先由工程师创建源码与配置文件。'
@@ -59,7 +59,6 @@ project = Xcodeproj::Project.new(PROJECT_PATH)
 
 main = project.main_group
 app_group     = main.new_group('Sources/App', 'Sources/App')
-intents_group = main.new_group('Sources/Intents', 'Sources/Intents')
 shared_group  = main.new_group('Sources/Shared', 'Sources/Shared')
 test_group    = main.new_group('Tests', 'Tests')
 res_group     = main.new_group('Sources/App/Resources', 'Sources/App/Resources')
@@ -69,7 +68,6 @@ config_group  = main.new_group('Config', 'Config')
 # Targets
 # ---------------------------------------------------------------------------
 app_target = project.new_target(:application, PROJECT_NAME, :ios, '17.0')
-intents_target = project.new_target(:app_extension, "#{PROJECT_NAME}Intents", :ios, '17.0')
 test_target = project.new_target(:unit_test, "#{PROJECT_NAME}Tests", :ios, '17.0')
 # xcodeproj 1.25.1 对 :unit_test 不会自动写入 productTypeIdentifier，
 # 会导致 "Required key 'productTypeIdentifier' is missing" PIF 加载失败。
@@ -86,7 +84,6 @@ def collect_swift(dir)
 end
 
 app_swift = collect_swift(APP_SOURCES)
-intents_swift = collect_swift(INTENTS_SOURCES)
 shared_swift = collect_swift(SHARED_SOURCES)
 
 app_swift.each do |path|
@@ -94,22 +91,16 @@ app_swift.each do |path|
   app_target.source_build_phase.add_file_reference(ref)
 end
 
-intents_swift.each do |path|
-  ref = intents_group.new_file(path)
-  intents_target.source_build_phase.add_file_reference(ref)
+# Shared 源文件（自定义 INIntent 子类等）编入主 App。
+shared_swift.each do |path|
+  ref = shared_group.new_file(path)
+  app_target.source_build_phase.add_file_reference(ref)
 end
 
 test_swift = collect_swift(TESTS_SOURCES)
 test_swift.each do |path|
   ref = test_group.new_file(path)
   test_target.source_build_phase.add_file_reference(ref)
-end
-
-# Shared 源文件同时编入 App 与 Intents 两个 target（自定义 INIntent 子类等）
-shared_swift.each do |path|
-  ref = shared_group.new_file(path)
-  app_target.source_build_phase.add_file_reference(ref)
-  intents_target.source_build_phase.add_file_reference(ref)
 end
 
 # ---------------------------------------------------------------------------
@@ -123,8 +114,8 @@ if File.exist?(assets_path)
 end
 
 # ---------------------------------------------------------------------------
-# DecorateHelper.intentdefinition：在 App 与 Intents 两个 target 的 sources 阶段
-# 各编一份，分别生成各自的 PlaceFurnitureIntent / CapturePreviewIntent 类。
+# DecorateHelper.intentdefinition：若存在于资源目录，则编入 App target 的
+# sources 阶段（纯代码模式下本文件不存在，下面分支会被跳过）。
 # ---------------------------------------------------------------------------
 intentdef_path = File.join(RESOURCES_DIR, 'DecorateHelper.intentdefinition')
 intentdef_ref = nil
@@ -132,7 +123,6 @@ if File.exist?(intentdef_path)
   intentdef_ref = res_group.new_file(intentdef_path)
   intentdef_ref.last_known_file_type = 'file.intentdefinition'
   app_target.source_build_phase.add_file_reference(intentdef_ref)
-  intents_target.source_build_phase.add_file_reference(intentdef_ref)
 end
 
 # ---------------------------------------------------------------------------
@@ -142,10 +132,6 @@ APP_FRAMEWORKS = %w[
   SwiftUI.framework RealityKit.framework ARKit.framework Intents.framework
   IntentsUI.framework UniformTypeIdentifiers.framework Combine.framework
   Photos.framework UIKit.framework Foundation.framework
-].freeze
-
-INTENTS_FRAMEWORKS = %w[
-  Intents.framework IntentsUI.framework Foundation.framework
 ].freeze
 
 def link_frameworks(project, target, names)
@@ -162,17 +148,6 @@ def link_frameworks(project, target, names)
 end
 
 link_frameworks(project, app_target, APP_FRAMEWORKS)
-link_frameworks(project, intents_target, INTENTS_FRAMEWORKS)
-
-# ---------------------------------------------------------------------------
-# 将扩展嵌入主 App（Copy Files -> Plugins）
-# ---------------------------------------------------------------------------
-embed = app_target.new_copy_files_build_phase('Embed App Extensions')
-# xcodeproj 1.25.1 要求 dst_subfolder_spec 为 String；Xcode 以数字存储，
-# 13 = PlugIns（App Extension 必须嵌入此目录方可在真机加载）。
-embed.dst_subfolder_spec = '13'
-embed.add_file_reference(intents_target.product_reference)
-app_target.add_dependency(intents_target)
 
 # 单元测试 target 依赖主 App，并通过 TEST_HOST 访问其内部符号。
 test_target.add_dependency(app_target)
@@ -201,7 +176,6 @@ def apply_settings(target, bundle_id, plist, extra = {})
 end
 
 apply_settings(app_target, APP_BUNDLE_ID, APP_PLIST)
-apply_settings(intents_target, INTENTS_BUNDLE_ID, INTENTS_PLIST)
 
 # 单元测试 target：自动生成 Info.plist，挂载到主 App 做 @testable import。
 test_target.build_configuration_list.build_configurations.each do |cfg|
@@ -221,9 +195,6 @@ test_target.build_configuration_list.build_configurations.each do |cfg|
     'ONLY_ACTIVE_ARCH' => 'YES'
   )
 end
-
-# 主 App 需要 SwiftUI 作为宿主（Extension 不该依赖 SwiftUI/RealityKit，保持轻量）
-# 扩展的 PRODUCT_NAME 与 principal class 由 Info.plist 决定。
 
 project.save
 
@@ -254,20 +225,6 @@ scheme_xml = <<~SCHEME
                  BlueprintIdentifier = "#{PROJECT_NAME}"
                  BuildableName = "#{PROJECT_NAME}.app"
                  BlueprintName = "#{PROJECT_NAME}"
-                 ReferencedContainer = "container:#{PROJECT_NAME}.xcodeproj">
-              </BuildableReference>
-           </BuildActionEntry>
-           <BuildActionEntry
-              buildForTesting = "YES"
-              buildForRunning = "NO"
-              buildForProfiling = "NO"
-              buildForArchiving = "NO"
-              buildForAnalyzing = "YES">
-              <BuildableReference
-                 BuildableIdentifier = "primary"
-                 BlueprintIdentifier = "#{PROJECT_NAME}Intents"
-                 BuildableName = "#{PROJECT_NAME}Intents.appex"
-                 BlueprintName = "#{PROJECT_NAME}Intents"
                  ReferencedContainer = "container:#{PROJECT_NAME}.xcodeproj">
               </BuildableReference>
            </BuildActionEntry>
@@ -318,12 +275,12 @@ scheme_xml = <<~SCHEME
         <BuildableProductRunnable
            runnableDebuggingMode = "0">
            <BuildableReference
-              BuildableIdentifier = "primary"
-              BlueprintIdentifier = "#{PROJECT_NAME}"
-              BuildableName = "#{PROJECT_NAME}.app"
-              BlueprintName = "#{PROJECT_NAME}"
-              ReferencedContainer = "container:#{PROJECT_NAME}.xcodeproj">
-           </BuildableReference>
+                 BuildableIdentifier = "primary"
+                 BlueprintIdentifier = "#{PROJECT_NAME}"
+                 BuildableName = "#{PROJECT_NAME}.app"
+                 BlueprintName = "#{PROJECT_NAME}"
+                 ReferencedContainer = "container:#{PROJECT_NAME}.xcodeproj">
+              </BuildableReference>
         </BuildableProductRunnable>
      </LaunchAction>
      <ProfileAction
@@ -335,12 +292,12 @@ scheme_xml = <<~SCHEME
         <BuildableProductRunnable
            runnableDebuggingMode = "0">
            <BuildableReference
-              BuildableIdentifier = "primary"
-              BlueprintIdentifier = "#{PROJECT_NAME}"
-              BuildableName = "#{PROJECT_NAME}.app"
-              BlueprintName = "#{PROJECT_NAME}"
-              ReferencedContainer = "container:#{PROJECT_NAME}.xcodeproj">
-           </BuildableReference>
+                 BuildableIdentifier = "primary"
+                 BlueprintIdentifier = "#{PROJECT_NAME}"
+                 BuildableName = "#{PROJECT_NAME}.app"
+                 BlueprintName = "#{PROJECT_NAME}"
+                 ReferencedContainer = "container:#{PROJECT_NAME}.xcodeproj">
+              </BuildableReference>
         </BuildableProductRunnable>
      </ProfileAction>
      <AnalyzeAction
@@ -357,5 +314,5 @@ puts "[generate_xcodeproj] 已生成共享 Scheme: #{PROJECT_NAME}.xcscheme"
 
 puts "[generate_xcodeproj] 已生成 #{PROJECT_PATH}"
 puts "  App 源文件: #{app_swift.size} 个"
-puts "  Intents 源文件: #{intents_swift.size} 个"
-puts "  intentdefinition 双 target 编译: #{intentdef_ref ? '是' : '否(缺失)'}"
+puts "  Shared 源文件: #{shared_swift.size} 个（编入主 App）"
+puts "  intentdefinition 编译: #{intentdef_ref ? '是' : '否(缺失)'}"

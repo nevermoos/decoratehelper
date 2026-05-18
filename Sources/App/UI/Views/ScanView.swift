@@ -19,6 +19,14 @@ final class ScanCoordinator {
         self.panel = FurniturePanelViewModel()
         self.result = ResultViewModel(ai: AIEnhanceService(client: client, capturer: capturer))
 
+        // 所有存储属性初始化完成后再设置捕获 self 的闭包，避免初始化顺序报错。
+        self.placement.onShowSelectionBox = { [weak self] entity in
+            self?.ar.showSelectionBox(for: entity)
+        }
+        self.placement.onHideSelectionBox = { [weak self] in
+            self?.ar.hideSelectionBox()
+        }
+
         intentHandling.onPlace = { [weak self] type in
             guard let self else { return }
             if let item = self.panel.select(type) {
@@ -39,7 +47,24 @@ final class ScanCoordinator {
     }
 
     func captureAndGenerate() async {
+        // 拍照时隐藏检测平面与选择框，确保只有家具被拍进照片。
+        ar.setPlanesHidden(true)
+        ar.setSelectionHidden(true)
         await result.generate(from: ar.arView)
+        ar.setPlanesHidden(false)
+        ar.setSelectionHidden(false)
+    }
+
+    /// 选中已放置的家具以弹出其专属编辑栏。
+    func selectPlaced(_ entity: ModelEntity) {
+        placement.selectEntity(entity)
+    }
+
+    /// 删除当前选中家具：同步清理场景与已放置列表，并隐藏编辑栏。
+    func removeSelected() {
+        guard let entity = placement.selectedEntity else { return }
+        ar.remove(entity)
+        placement.deselect()
     }
 }
 
@@ -70,13 +95,25 @@ struct ScanView: View {
             ARViewRepresentable(arView: coordinator.ar.arView)
                 .ignoresSafeArea()
                 .onTapGesture { location in
-                    let results = coordinator.ar.arView.raycast(
-                        from: location,
-                        allowing: .existingPlaneInfinite,
-                        alignment: .any
-                    )
-                    if let first = results.first {
-                        coordinator.placeSelected(at: first.worldTransform)
+                    // 1) 优先命中已放置的家具 -> 选中并弹出编辑栏
+                    if let furniture = coordinator.ar.furnitureEntity(at: location) {
+                        coordinator.selectPlaced(furniture)
+                        return
+                    }
+                    // 2) 未命中家具
+                    if coordinator.placement.selectedItem != nil {
+                        // 已选家具类型：在射线命中的平面处放置新家具（初始放置逻辑不变）
+                        let results = coordinator.ar.arView.raycast(
+                            from: location,
+                            allowing: .existingPlaneInfinite,
+                            alignment: .any
+                        )
+                        if let first = results.first {
+                            coordinator.placeSelected(at: first.worldTransform)
+                        }
+                    } else {
+                        // 未选家具且点击空白：隐藏编辑栏
+                        coordinator.placement.deselect()
                     }
                 }
 
@@ -94,9 +131,9 @@ struct ScanView: View {
                 Spacer()
 
                 VStack(spacing: 12) {
-                    if coordinator.placement.selectedItem != nil {
+                    if coordinator.placement.selectedEntity != nil {
                         PropertiesPanel(placement: coordinator.placement) {
-                            coordinator.placement.removeSelected()
+                            coordinator.removeSelected()
                         }
                         .padding(.horizontal)
                     }

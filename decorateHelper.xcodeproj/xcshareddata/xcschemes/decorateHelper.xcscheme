@@ -25,20 +25,6 @@
             buildForRunning = "NO"
             buildForProfiling = "NO"
             buildForArchiving = "NO"
-            buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "decorateHelperIntents"
-               BuildableName = "decorateHelperIntents.appex"
-               BlueprintName = "decorateHelperIntents"
-               ReferencedContainer = "container:decorateHelper.xcodeproj">
-            </BuildableReference>
-         </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "NO"
-            buildForProfiling = "NO"
-            buildForArchiving = "NO"
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
@@ -81,12 +67,12 @@
       <BuildableProductRunnable
          runnableDebuggingMode = "0">
          <BuildableReference
-            BuildableIdentifier = "primary"
-            BlueprintIdentifier = "decorateHelper"
-            BuildableName = "decorateHelper.app"
-            BlueprintName = "decorateHelper"
-            ReferencedContainer = "container:decorateHelper.xcodeproj">
-         </BuildableReference>
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "decorateHelper"
+               BuildableName = "decorateHelper.app"
+               BlueprintName = "decorateHelper"
+               ReferencedContainer = "container:decorateHelper.xcodeproj">
+            </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
    <ProfileAction
@@ -98,12 +84,12 @@
       <BuildableProductRunnable
          runnableDebuggingMode = "0">
          <BuildableReference
-            BuildableIdentifier = "primary"
-            BlueprintIdentifier = "decorateHelper"
-            BuildableName = "decorateHelper.app"
-            BlueprintName = "decorateHelper"
-            ReferencedContainer = "container:decorateHelper.xcodeproj">
-         </BuildableReference>
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "decorateHelper"
+               BuildableName = "decorateHelper.app"
+               BlueprintName = "decorateHelper"
+               ReferencedContainer = "container:decorateHelper.xcodeproj">
+            </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
    <AnalyzeAction

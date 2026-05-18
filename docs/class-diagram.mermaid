@@ -55,23 +55,30 @@ classDiagram
 
     %% ── 业务层（AR / 交互 / 服务）──
     class ARSessionManager {
-        <<ObservableObject>>
+        <<@Observable>>
         +ARView arView
-        +@Published Bool isScanning
-        +@Published Int planeCount
+        +Bool isScanning
+        +Int planeCount
         +start() void
         +pause() void
-        +add(_ ModelEntity, at SIMD3~Double~) void
-        +anchors() [ARAnchor]
+        +place(_ FurnitureItem, at matrix_float4x4) ModelEntity
+        +furnitureEntity(at CGPoint) ModelEntity?
+        +remove(_ ModelEntity) void
+        +placed() [ModelEntity]
+        +showSelectionBox(for ModelEntity) void
+        +hideSelectionBox() void
+        +setSelectionHidden(_ Bool) void
+        +setPlanesHidden(_ Bool) void
     }
 
     class PlacementInteractor {
         <<@MainActor>>
         -ARView arView
+        +ModelEntity? selected
         +attachGestures(to ModelEntity) void
-        +translate(_ Entity, by SIMD3~Double~) void
-        +rotate(_ Entity, by Float) void
-        +scale(_ Entity, by Float) void
+        +setSelected(_ ModelEntity?) void
+        +rotateTo(degrees Double) void
+        +scaleTo(factor Double) void
     }
     PlacementInteractor --> ARSessionManager : 读取 arView
 
@@ -117,12 +124,20 @@ classDiagram
     FurniturePanelViewModel --> FurnitureCatalog
 
     class PlacementViewModel {
-        <<ObservableObject>>
+        <<@Observable>>
         -PlacementInteractor interactor
-        +@Published FurnitureItem? selected
-        +place(_ FurnitureItem, at SIMD3~Double~) void
-        +rotateSelected(by Float) void
-        +scaleSelected(by Float) void
+        +FurnitureItem? selectedItem
+        +ModelEntity? selectedEntity
+        +Double rotationDeg
+        +Double scaleFactor
+        +onShowSelectionBox ((ModelEntity) -> Void)?
+        +onHideSelectionBox (() -> Void)?
+        +select(_ FurnitureItem) void
+        +selectEntity(_ ModelEntity) void
+        +didPlace(_ ModelEntity) void
+        +deselect() void
+        +rotateTo(degrees Double) void
+        +scaleTo(factor Double) void
     }
     PlacementViewModel --> PlacementInteractor
     PlacementViewModel --> FurnitureItem
@@ -138,30 +153,24 @@ classDiagram
     }
     ResultViewModel --> AIEnhanceService
 
-    %% ── Siri 意图层 ──
-    class IntentHandler {
-        <<INExtension>>
-        +handler(for INIntent) Any
-        +handle(PlaceFurnitureIntent) void
-        +handle(CapturePreviewIntent) void
-    }
+    %% ── Siri 意图层（已并入主 App）──
     class PlaceFurnitureIntent {
-        <<generated>>
-        +furnitureType : String
+        <<INIntent>>
+        +furnitureType : String?
     }
     class CapturePreviewIntent {
-        <<generated>>
+        <<INIntent>>
         +no params
     }
-    IntentHandler ..> PlaceFurnitureIntent
-    IntentHandler ..> CapturePreviewIntent
-
     class IntentHandling {
         +donatePlace(_ FurnitureType) void
         +donateCapture() void
+        +handle(_ NSUserActivity) void
         +onPlace(_ FurnitureType) void
         +onCapture() void
     }
+    IntentHandling ..> PlaceFurnitureIntent : donate
+    IntentHandling ..> CapturePreviewIntent : donate
     IntentHandling --> FurniturePanelViewModel : 触发选择
     IntentHandling --> CaptureService : 触发截图
 

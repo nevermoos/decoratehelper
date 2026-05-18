@@ -2,7 +2,7 @@
 
 > 角色：架构师（高见远 / Bob）
 > 输入：产品经理 PRD（MVP/P0）+ 已拍板的工程决策
-> 技术基线：Swift 6 · SwiftUI · RealityKit · ARKit · Intents · iOS 17.0 · XcodeGen · 零第三方依赖
+> 技术基线：Swift 6 · SwiftUI · RealityKit · ARKit · Intents · iOS 17.0 · Ruby+xcodeproj（无 XcodeGen）· 零第三方依赖
 
 ---
 
@@ -16,7 +16,7 @@
 | 声明式 UI | **SwiftUI** | 与四层分层解耦，View 仅消费 ViewModel（`ObservableObject`），便于毛玻璃/半透明卡片等现代风格 |
 | 异步网络 | **URLSession + async/await**（`APIClient` actor/类封装） | 零依赖、Swift 6 并发友好；用 `async` 包装 `data(for:)` |
 | 家具模型 | **运行时程序化生成**（`MeshResource.generateBox/cylinder` → `ModelEntity` 子实体） | 不依赖外部 USDZ，工程零缺失资源，保证可编译可运行；保留后续替换为 USDZ 的扩展点 |
-| Siri 意图 | **App Intents 扩展 target + `INExtension`**（`IntentHandler`） | P0 仅 2 个自定义意图，提供 `donation` + `handle` 骨架 |
+| Siri 意图 | **主 App 内处理（`.onContinueUserActivity`）**（`IntentHandling`） | P0 仅 2 个自定义意图，提供 `donation` + App 内 `handle` 分发到业务闭包（原独立 Intents 扩展已并入主 App） |
 | 状态管理 | **Combine + `@Published`（`ObservableObject`）** | 系统框架，UI 层订阅业务层状态，依赖方向单向（UI → 业务 → 网络） |
 
 ### 1.2 四层职责边界与依赖方向
@@ -40,18 +40,18 @@
 │  AIEnhanceRequest / AIEnhanceResponse (Codable)            │
 └──────────────────────────────────────────────────────────┘
 
-Siri 意图处理层 (独立 target: decorateHelperIntents)
-  IntentHandler ──handle──▶ App 侧 IntentHandling ──▶ 业务层/UI 层
+Siri 意图处理层 (已并入主 App: Sources/App/IntentsApp/IntentHandling)
+  App(.onContinueUserActivity) ──▶ IntentHandling.handle ──▶ 业务层/UI 层 (onPlace/onCapture)
 ```
 
-**依赖铁律**：方向严格自上而下（UI → 业务 → 网络）；网络层与业务层**不 import SwiftUI**；Siri 扩展 target 仅依赖 `Intents`/`IntentsUI` 与共享的数据模型，**不依赖 UI 层**。
+**依赖铁律**：方向严格自上而下（UI → 业务 → 网络）；网络层与业务层**不 import SwiftUI**；Siri 意图处理在主 App 内完成，复用业务层与 UI 层，依赖方向不变。
 
 ---
 
 ## 2. 文件列表及相对路径
 
-工程根目录使用 `XcodeGen` 的 `project.yml` 生成 `.xcodeproj`，包含两个 target。
-图标说明：`[App]` = decorateHelper、`[Intents]` = decorateHelperIntents、`[Shared]` = 两 target 共享文件（在 project.yml 中同时加入两 target 的 `sources`）。
+工程根目录使用 `generate_xcodeproj.rb`（Ruby + xcodeproj）生成 `.xcodeproj`，包含主 App 与单元测试两个 target（原 Intents 扩展已并入主 App）。
+图标说明：`[App]` = decorateHelper（含 Siri 意图处理）、`[Shared]` = 主 App 编译的共享意图定义。
 
 ```
 decoratehelper/
@@ -101,21 +101,14 @@ decoratehelper/
 │   └── Design/
 │       └── DesignTokens.swift              # 颜色/圆角/模糊/动效 设计 token
 │
-├── Sources/App/IntentsApp/                 # ── [App] Siri 意图（App 侧）──
-│   └── IntentHandling.swift               # donation + 接收 Intents 扩展回调并驱动业务
+├── Sources/App/IntentsApp/                 # ── [App] Siri 意图处理（App 内）──
+│   └── IntentHandling.swift               # donation + handle(_:) 分发到业务闭包
 │
 ├── Sources/App/Resources/                  # ── [App] 资源 ──
-│   ├── Assets.xcassets/                    # 颜色集 / 应用图标
-│   └── DecorateHelper.intentdefinition     # 2 个意图定义（生成类归属 Intents target）
+│   └── Assets.xcassets/                    # 颜色集 / 应用图标
 │
-├── Sources/Intents/                        # ── [Intents] Intents 扩展 target ──
-│   ├── IntentHandler.swift                 # INExtension，路由 2 个意图
-│   ├── PlaceFurnitureIntent.swift          # 生成类（由 intentdefinition 产出，target=Intents）
-│   └── CapturePreviewIntent.swift          # 生成类（target=Intents）
-│
-├── Config/                                 # ── [Shared] 配置 ──
-│   ├── App-Info.plist                      # [App] camera usage + AI_USE_MOCK + baseURL/apiKey key
-│   └── Intents-Info.plist                  # [Intents] NSExtension 声明
+├── Config/                                 # ── [App] 配置 ──
+│   └── App-Info.plist                      # camera usage + AI_USE_MOCK + baseURL/apiKey + NSUserActivityTypes
 │
 └── docs/
     ├── system_design.md                    # 本文件
@@ -127,9 +120,8 @@ decoratehelper/
 
 | Target | 包含目录 / 文件 |
 |--------|----------------|
-| `decorateHelper` (App) | `Sources/App/**`、`Config/App-Info.plist`、`Sources/App/Resources/**` |
-| `decorateHelperIntents` (Intents) | `Sources/Intents/**`、`Config/Intents-Info.plist`、`DecorateHelper.intentdefinition`(生成类) |
-| 共享 | `project.yml` |
+| `decorateHelper` (App) | `Sources/App/**`、`Sources/Shared/**`、`Config/App-Info.plist`、`Sources/App/Resources/**` |
+| `decorateHelperTests` (Unit Test) | `Tests/**`（挂载主 App 做 `@testable import`） |
 
 ---
 
@@ -278,30 +270,24 @@ classDiagram
     }
     ResultViewModel --> AIEnhanceService
 
-    %% ── Siri 意图层 ──
-    class IntentHandler {
-        <<INExtension>>
-        +handler(for INIntent) Any
-        +handle(PlaceFurnitureIntent) void
-        +handle(CapturePreviewIntent) void
-    }
+    %% ── Siri 意图层（已并入主 App）──
     class PlaceFurnitureIntent {
-        <<generated>>
-        +furnitureType : String
+        <<INIntent>>
+        +furnitureType : String?
     }
     class CapturePreviewIntent {
-        <<generated>>
+        <<INIntent>>
         +no params
     }
-    IntentHandler ..> PlaceFurnitureIntent
-    IntentHandler ..> CapturePreviewIntent
-
     class IntentHandling {
         +donatePlace(_ FurnitureType) void
         +donateCapture() void
+        +handle(_ NSUserActivity) void
         +onPlace(_ FurnitureType) void
         +onCapture() void
     }
+    IntentHandling ..> PlaceFurnitureIntent : donate
+    IntentHandling ..> CapturePreviewIntent : donate
     IntentHandling --> FurniturePanelViewModel : 触发选择
     IntentHandling --> CaptureService : 触发截图
 
@@ -384,20 +370,39 @@ sequenceDiagram
     CAT-->>FPV: FurnitureItem(120×60×75cm)
     FPV-->>SV: 高亮选中
 
-    U->>SV: 点击平面放置
-    SV->>PV: place(item, at planeCenter)
-    PV->>AR: add(entity, at)
-    AR-->>SV: 真实尺寸家具出现在平面
+    U->>SV: 点击平面放置（已选家具类型时）
+    SV->>PV: placeSelected(at planeTransform)
+    PV->>AR: place(item, at transform)
+    AR-->>SV: 真实尺寸家具出现在平面，编辑栏弹出
 
-    U->>SV: 拖拽 / 单指旋转 / 双指捏合
-    SV->>PI: attachGestures(entity)
-    U->>PI: 手势事件
-    PI->>AR: translate/rotate/scale(entity)
-    AR-->>SV: 流畅更新
+    Note over U,SV: 编辑栏由"射线命中家具"驱动
+    U->>SV: 点击已放置的家具
+    SV->>AR: furnitureEntity(at tapPoint)
+    AR-->>SV: 命中根实体（向上回溯子网格）
+    SV->>PV: selectEntity(root)
+    PV-->>SV: 编辑栏显示该家具（旋转/缩放/删除）
 
+    U->>SV: 重复点击同一家具
+    SV->>PV: selectEntity(sameRoot)
+    PV-->>SV: 幂等，编辑栏保持
+
+    U->>SV: 点击空白处（未选家具类型）
+    SV->>PV: deselect()
+    PV-->>SV: 编辑栏隐藏
+
+    Note over U,SV: 选中后显示线框选择框；拖动家具本体即移动（选择框跟随）
+    U->>SV: 拖动已放置的家具
+    SV->>PI: attachGestures(entity) 已安装平移手势
+    U->>PI: 拖拽事件
+    PI->>AR: translate(entity)
+    AR-->>SV: 家具随选择框一起移动
+
+    Note over U,SV: 拍照前隐藏检测平面与选择框，仅家具入镜
     U->>SV: 点击"拍照"
+    SV->>AR: setPlanesHidden(true) / setSelectionHidden(true)
     SV->>CAP: capture(arView)
-    CAP-->>SV: UIImage(含家具+实景)
+    CAP-->>SV: UIImage(仅家具+实景)
+    SV->>AR: setPlanesHidden(false) / setSelectionHidden(false)
 
     U->>SV: 点击"生成效果图"
     SV->>RS: generate(from arView)
@@ -416,31 +421,30 @@ sequenceDiagram
     SV->>RS: save() / retry()
 ```
 
-### 4.2 Siri 意图触发链路（P0）
+### 4.2 Siri 意图触发链路（P0，App 内处理）
 
 ```mermaid
 sequenceDiagram
     actor U as 用户
-    participant S as Siri
-    participant IH as IntentHandler(Intents target)
-    participant IH2 as IntentHandling(App 侧)
+    participant S as Shortcuts/Siri
+    participant APP as DecorateHelperApp
+    participant IH as IntentHandling(App 内)
     participant FPV as FurniturePanelViewModel
-    participant AR as ARSessionManager
     participant CAP as CaptureService
 
     Note over U,S: "用 decorateHelper 放一张桌子"
-    U->>S: 语音触发 PlaceFurnitureIntent
-    S->>IH: handle(intent)
-    IH->>IH2: onPlace(.table)
-    IH2->>FPV: select(.table) → 驱动 UI 选中并放置
-    FPV-->>S: 完成回执
+    U->>S: 触发 PlaceFurnitureIntent
+    S->>APP: continueUserActivity(PlaceFurnitureIntent)
+    APP->>IH: handle(activity)
+    IH->>FPV: onPlace(.table) → 驱动 UI 选中并放置
+    FPV-->>S: 完成
 
     Note over U,S: "用 decorateHelper 拍张预览"
-    U->>S: 语音触发 CapturePreviewIntent
-    S->>IH: handle(intent)
-    IH->>IH2: onCapture()
-    IH2->>CAP: capture(arView)
-    CAP-->>S: 截图完成回执
+    U->>S: 触发 CapturePreviewIntent
+    S->>APP: continueUserActivity(CapturePreviewIntent)
+    APP->>IH: handle(activity)
+    IH->>CAP: onCapture() → 截图
+    CAP-->>S: 完成
 ```
 
 ---
@@ -450,11 +454,11 @@ sequenceDiagram
 > 粒度：每条任务工程师可一次性写完组内文件并编译通过（模拟器）。
 > 依赖：除 T1 外，其余依赖 T1（基础设施已就位）。
 
-### T1 · 工程脚手架与配置（XcodeGen + 双 target + 设计 token）
-- **内容**：编写 `project.yml`（两个 target、iOS 17.0、部署配置）、两个 Info.plist（App 含 `NSCameraUsageDescription` + `AI_USE_MOCK`；Intents 含 `NSExtension`）、`Assets.xcassets`、`DesignTokens.swift`、`DependencyContainer.swift`、`DecorateHelperApp.swift`、`AppRootView.swift`。
-- **涉及文件**：`project.yml`、`Config/App-Info.plist`、`Config/Intents-Info.plist`、`Sources/App/Resources/Assets.xcassets`、`Sources/App/UI/Design/DesignTokens.swift`、`Sources/App/DependencyContainer.swift`、`Sources/App/DecorateHelperApp.swift`、`Sources/App/AppRootView.swift`
+### T1 · 工程脚手架与配置（generate_xcodeproj.rb + 单 target + 设计 token）
+- **内容**：编写 `generate_xcodeproj.rb`（Ruby + xcodeproj 生成单 App target、iOS 17.0）、`App-Info.plist`（含 `NSCameraUsageDescription` + `AI_USE_MOCK` + `NSUserActivityTypes`）、`Assets.xcassets`、`DesignTokens.swift`、`DependencyContainer.swift`、`DecorateHelperApp.swift`、`AppRootView.swift`。
+- **涉及文件**：`generate_xcodeproj.rb`、`Config/App-Info.plist`、`Sources/App/Resources/Assets.xcassets`、`Sources/App/UI/Design/DesignTokens.swift`、`Sources/App/DependencyContainer.swift`、`Sources/App/DecorateHelperApp.swift`、`Sources/App/AppRootView.swift`
 - **依赖**：无
-- **验收点**：`xcodegen generate` 成功；`xcodebuild -scheme decorateHelper -destination 'platform=iOS Simulator'` 空壳可编译；`AI_USE_MOCK` 可从 Info.plist 读出。
+- **验收点**：`ruby generate_xcodeproj.rb` 成功；`xcodebuild -scheme decorateHelper -destination 'platform=iOS Simulator'` 空壳可编译；`AI_USE_MOCK` 可从 Info.plist 读出。
 
 ### T2 · 数据模型与家具目录（业务数据层）
 - **内容**：`FurnitureType`、`Dimensions`（cm↔米）、`FurnitureItem`（含 `buildEntity()` 程序化生成桌子/椅子 `ModelEntity`：桌面 box + 4 圆柱腿 / 椅面 + 靠背 + 4 腿，真实尺寸）、`FurnitureCatalog`（单例，含桌子 120×60×75cm、椅子 45×45×90cm）、`AppError`、`AIEnhanceRequest`/`AIEnhanceResponse`（Codable，`{code,data,message}`）。
@@ -498,11 +502,11 @@ sequenceDiagram
 - **依赖**：T5, T6, T7
 - **验收点**：真机/模拟器跑通完整主链路（mock 模式无需密钥）；放置稳定、交互流畅；结果页可保存。
 
-### T9 · Siri 意图骨架（Intents 扩展 + App 侧 donation/handle）
-- **内容**：`DecorateHelper.intentdefinition`（定义 `PlaceFurnitureIntent`：参数 `furnitureType` 枚举 桌子/椅子；`CapturePreviewIntent`：无参数），生成类归属 Intents target；`IntentHandler`（`INExtension`）路由并 `handle` 两意图；`IntentHandling`（App 侧）`donate*` 与 `onPlace/onCapture` 驱动业务层；在业务流程关键节点调用 `donate`。
-- **涉及文件**：`Sources/App/Resources/DecorateHelper.intentdefinition`、`Sources/Intents/IntentHandler.swift`、`Sources/Intents/PlaceFurnitureIntent.swift`、`Sources/Intents/CapturePreviewIntent.swift`、`Sources/App/IntentsApp/IntentHandling.swift`
+### T9 · Siri 意图处理（并入主 App）
+- **内容**：`Sources/Shared` 纯代码定义 `PlaceFurnitureIntent`（参数 `furnitureType: String?`）与 `CapturePreviewIntent`（无参数）及其响应子类；`IntentHandling`（App 内，`@MainActor`）提供 `donate*` 与 `handle(_:)`，`handle` 经 `.onContinueUserActivity` 收到意图后分发到 `onPlace/onCapture` 业务闭包；在业务流程关键节点调用 `donate`。App-Info.plist 增加 `NSUserActivityTypes` 声明支持。
+- **涉及文件**：`Sources/Shared/PlaceFurnitureIntent.swift`、`Sources/Shared/CapturePreviewIntent.swift`、`Sources/App/IntentsApp/IntentHandling.swift`、`Sources/App/DecorateHelperApp.swift`（挂 `.onContinueUserActivity`）、`Config/App-Info.plist`
 - **依赖**：T2, T6, T8（意图动作需调用 catalog/捕获）
-- **验收点**：Intents target 独立编译通过；`IntentHandler` 能解析两意图并返回 `.ready`/`.success`；App 侧 donation 不崩溃；模拟器下两 target 均能 build。
+- **验收点**：主 App 编译通过；`IntentHandling.handle` 能解析两意图并触发对应业务闭包；donation 不崩溃。
 
 ---
 
@@ -515,47 +519,21 @@ sequenceDiagram
 | SwiftUI | 声明式 UI | App |
 | RealityKit | ARView / ModelEntity / MeshResource | App |
 | ARKit | 平面检测配置（`ARWorldTrackingConfiguration`）、`ARPlaneAnchor` | App |
-| Intents | 自定义意图（`INIntent`/`INExtension`） | App + Intents |
-| IntentsUI | 意图界面（可选，P0 可不用） | Intents |
+| Intents | 自定义意图（`INIntent` 及 App 内 `.onContinueUserActivity` 处理） | App |
+| IntentsUI | 意图界面（可选，P0 未使用） | App |
 | Combine | `@Published` 响应式（若不用 `@Observable`） | App |
 | UniformTypeIdentifiers | 保存图片到相册的类型声明 | App |
 | Foundation | `URLSession` / `Codable` / `UIImage` 等 | App + Intents |
 
-**XcodeGen `project.yml` 关键配置**
+**工程生成（`generate_xcodeproj.rb`，Ruby + xcodeproj）关键配置**
 
-```yaml
-name: decorateHelper
-options:
-  bundleIdPrefix: com.decoratehelper
-  deploymentTarget:
-    iOS: "17.0"
-settings:
-  base:
-    SWIFT_VERSION: "6.0"
-    GENERATE_INFOPLIST_FILE: false   # 使用自有 Info.plist
-targets:
-  decorateHelper:
-    type: application
-    platform: iOS
-    sources:
-      - path: Sources/App
-      - path: Sources/App/Resources
-      - path: Config/App-Info.plist
-    dependencies:
-      - target: decorateHelperIntents
-  decorateHelperIntents:
-    type: app-extension
-    platform: iOS
-    sources:
-      - path: Sources/Intents
-      - path: Config/Intents-Info.plist
-      - path: Sources/App/Resources/DecorateHelper.intentdefinition
-```
+- 主 App target `decorateHelper`：`Sources/App`、`Sources/Shared`、`Config/App-Info.plist`、`Sources/App/Resources` 编入。
+- 单元测试 target `decorateHelperTests`：依赖主 App，经 `TEST_HOST` 做 `@testable import`。
+- 不使用 XcodeGen（本环境不可用）；原 `decorateHelperIntents` 扩展已并入主 App，不再单独生成 app-extension target。
 
 **Capabilities（P0）**
 - App：`NSCameraUsageDescription`（Info.plist，必填，否则 AR 不可用）
-- **不需要** Siri capability（P0 仅 Intents 扩展，未启用 SiriKit 捐赠的全局快捷指令授权；donation 在 iOS 17 仍可本地记录）
-- Intents target：`NSExtension` → `IntentsService` 类型声明于 `Intents-Info.plist`
+- **不需要** Siri capability（P0 仅主 App 内处理意图 + 本地 donation；donation 在 iOS 17 仍可本地记录）。意图由主 App 通过 `.onContinueUserActivity` 处理，App-Info.plist 已声明 `NSUserActivityTypes`。
 
 ---
 

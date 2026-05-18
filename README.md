@@ -17,9 +17,9 @@
 | 网络层 | `Sources/App/Network` | `APIClient` 封装 AI 出图请求（mock / 真实切换）、错误映射。 |
 | 业务逻辑层 | `Sources/App/Business` | AR 会话管理、平面可视化、家具数据模型与程序化生成、放置交互、拍照与 AI 编排、各 ViewModel。 |
 | UI 层 | `Sources/App/UI` | SwiftUI 视图（扫描页、家具面板、属性面板、结果页）、设计令牌与玻璃拟态组件。 |
-| Siri 意图处理层 | `Sources/Shared` + `Sources/Intents` | 纯代码定义 `PlaceFurnitureIntent` / `CapturePreviewIntent` 及其响应类；Intents 扩展处理意图（P0 为骨架，跨进程驱动 App 列入 P1）。 |
+| Siri 意图处理层 | `Sources/Shared` + `Sources/App/IntentsApp` | 纯代码定义 `PlaceFurnitureIntent` / `CapturePreviewIntent` 及其响应类；由主 App 内 `IntentHandling` 经 `.onContinueUserActivity` 在 App 内分发处理（P0 为骨架；跨进程驱动 App 列入 P1）。 |
 
-共享意图定义（`Sources/Shared`）同时编译进 **App** 与 **Intents** 两个 target，避免脆弱的 `.intentdefinition`。
+共享意图定义（`Sources/Shared`）编译进主 App（原独立的 Intents 扩展 target 已并入主 App）。
 
 ## 技术栈
 
@@ -33,11 +33,10 @@
 ```
 decorateHelper/
 ├── generate_xcodeproj.rb        # 用 Ruby+xcodeproj 生成 Xcode 工程（无需 XcodeGen）
-├── Config/                      # App / Intents 的 Info.plist
+├── Config/                      # App 的 Info.plist（含 NSUserActivityTypes 声明意图支持）
 ├── Sources/
-│   ├── App/                     # 主 App（网络层 / 业务层 / UI 层）
-│   ├── Intents/                 # Siri 意图处理扩展
-│   └── Shared/                  # 跨 target 的意图与响应定义
+│   ├── App/                     # 主 App（网络层 / 业务层 / UI 层 / Siri 意图处理）
+│   └── Shared/                  # 意图与响应定义（纯代码 INIntent 子类）
 ├── Tests/                       # 单元测试（Dimensions / FurnitureCatalog / APIClient）
 └── docs/                        # 架构设计、类图、时序图
 ```
@@ -52,7 +51,7 @@ decorateHelper/
    ```
 2. 用 Xcode 打开 `decorateHelper.xcodeproj`。
 3. 选择 **真机** 设备（ARKit 需真实摄像头，模拟器对 AR 支持有限）。
-4. 配置签名：Targets `decorateHelper` 与 `decorateHelperIntents` 均设置 Team / Bundle Identifier（`com.decoratehelper` 与 `com.decoratehelper.intents`）。
+4. 配置签名：Target `decorateHelper` 设置 Team / Bundle Identifier（`com.decoratehelper`）。
 5. `⌘R` 运行到真机。
 
 ### 命令行编译校验（CI / 无头环境）
