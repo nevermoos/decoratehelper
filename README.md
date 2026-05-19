@@ -1,85 +1,60 @@
-# decorateHelper · AR 室内装修预览助手
+# DecorateHelper（装修助手）
 
-利用 **ARKit + RealityKit + AI** 在 iOS 上辅助室内装修设计的提前预览：打开 App 扫描房间 → 在检测到的平面（地面/墙面）上放置预设家具 → 旋转/缩放调整 → 拍照后经 AI 融合生成逼真效果图。
+一款 iOS 增强现实（AR）装修预览 App：打开摄像头扫描房间，把 **12 种真实比例**的虚拟家具摆进你的真实空间，借助半透明地面与自动阴影判断尺寸和位置是否合适，拍摄当前 AR 布局，在设备上调色并保存到相册。一句话：**把家具店搬进你的客厅，先试摆、再下单。**
 
-## 功能流程
+> 支持 iPhone 与 iPad，需 iOS 17 及以上；建议带 LiDAR 的机型以提升识别稳定性。
 
-1. **扫描空间**：进入后提示用户开启后置摄像头，对整个房间进行 AR 平面扫描。
-2. **选择家具**：底部面板提供「桌子 / 椅子」等预设家具（程序化生成，无需外部 USDZ 资源）。
-3. **放置与交互**：点击屏幕，家具沿射线落在命中的平面；支持拖拽移动、旋转、缩放。
-4. **AI 出图**：点击「拍照生成」，对当前 AR 画面截图，调用 AI 接口将其融合为逼真效果图；接口不可用时自动兜底返回原始截图，保证流程可完成。
-5. **保存**：效果图可一键保存到系统相册。
+---
 
-## 软件架构（四层）
+## 📱 界面一览
 
-| 层 | 目录 | 职责 |
-|----|------|------|
-| 网络层 | `Sources/App/Network` | `APIClient` 封装 AI 出图请求（mock / 真实切换）、错误映射。 |
-| 业务逻辑层 | `Sources/App/Business` | AR 会话管理、平面可视化、家具数据模型与程序化生成、放置交互、拍照与 AI 编排、各 ViewModel。 |
-| UI 层 | `Sources/App/UI` | SwiftUI 视图（扫描页、家具面板、属性面板、结果页）、设计令牌与玻璃拟态组件。 |
-| Siri 意图处理层 | `Sources/Shared` + `Sources/App/IntentsApp` | 纯代码定义 `PlaceFurnitureIntent` / `CapturePreviewIntent` 及其响应类；由主 App 内 `IntentHandling` 经 `.onContinueUserActivity` 在 App 内分发处理（P0 为骨架；跨进程驱动 App 列入 P1）。 |
+**AR 摆件** —— 把真实比例家具放进你的房间，旋转 / 缩放 / 拖拽，自动接触阴影标定落点：
 
-共享意图定义（`Sources/Shared`）编译进主 App（原独立的 Intents 扩展 target 已并入主 App）。
+![AR 摆件](images/screen-1-ar.svg)
+
+**预览界面设计稿** —— 展示拍照、查看与保存家具布局的设计思路。
+
+![拍照预览设计稿](images/screen-2-result.svg)
+
+## 这个 App 能帮你做什么
+
+- **🛋 12 种真实比例家具**：全部以真实厘米尺寸建模（餐桌 120×60、沙发 200×90、床 150×200、衣柜 120×60×200、茶几、落地灯、绿植、地毯……），底面贴地、比例真实，尺寸合不合一眼可知。
+- **📐 所见即所得的摆放**：检测到的地面以半透明材质呈现，家具落点由自动接触阴影标定，不再「悬空」；家具为程序化建模，无外部 3D 资源依赖。
+- **🪄 顺手的交互**：从底部面板选家具 → 点地面放置 → 旋转（0–360°）/ 缩放（0.1–3.0）/ 手指拖拽移动 / 删除 / 清空，关键操作带触感反馈。
+- **拍照与调色**：截取不带选择框和扫描网格的画面，在原图和本地调色之间切换，按需授权保存到相册。
+- **快捷指令**：「选择家具」打开指定家具；「打开拍照预览」从当前 AR 房间捕获布局。
+
+## 怎么用
+
+**首启**：点击「开始体验」，授权相机后进入扫描。
+
+**扫描主页**
+1. 在底部家具面板选一件 → 点地面放置（带触感反馈，出现黄色线框选择框）。
+2. 选中后底部切换为属性面板：旋转滑杆、缩放滑杆、删除；手指直接拖拽移动。
+3. 顶栏齿轮可再进引导页，垃圾桶清空全部。
+
+**结果页**：查看 AR 截图，选择原图或本地调色，再保存到相册或重新拍摄。
 
 ## 技术栈
 
-- Swift 6 · SwiftUI · RealityKit · ARKit · Intents / IntentsUI
-- 状态管理使用 `@Observable`（Observation 框架），**不使用** `ObservableObject`/`@Published`
-- **零第三方依赖**，仅使用系统框架
-- 部署目标 iOS 17.0
+Swift 6 + SwiftUI，ARKit（平面检测、LiDAR 网格重建）+ RealityKit（自动接触阴影）渲染；单向数据流（UI → 协调器 → 单一状态源 `FurnitureStore` → 渲染器）；iOS 17+，iPhone / iPad 通用。
 
-## 目录结构
+## 可选云端增强
 
-```
-decorateHelper/
-├── generate_xcodeproj.rb        # 用 Ruby+xcodeproj 生成 Xcode 工程（无需 XcodeGen）
-├── Config/                      # App 的 Info.plist（含 NSUserActivityTypes 声明意图支持）
-├── Sources/
-│   ├── App/                     # 主 App（网络层 / 业务层 / UI 层 / Siri 意图处理）
-│   └── Shared/                  # 意图与响应定义（纯代码 INIntent 子类）
-├── Tests/                       # 单元测试（Dimensions / FurnitureCatalog / APIClient）
-└── docs/                        # 架构设计、类图、时序图
-```
+默认只使用设备上的 AR 渲染和 Core Image 调色。自托管服务可在 `Config/App-Info.plist` 设置 HTTPS 地址 `AIEndpointBaseURL`，并将 `AI_USE_MOCK` 设为 `false`。用户确认上传后，客户端发送包含 `image` 和 `style` 的 multipart POST，接受返回的 Base64 图片。服务端凭据请保存在服务端。
 
 ## 构建与运行
 
-> 本工程使用 `generate_xcodeproj.rb` 生成 `decorateHelper.xcodeproj`（XcodeGen 在部分环境不可用，故采用 Ruby `xcodeproj`）。
-
-1. 生成工程（已生成可跳过）：
-   ```bash
-   ruby generate_xcodeproj.rb
-   ```
-2. 用 Xcode 打开 `decorateHelper.xcodeproj`。
-3. 选择 **真机** 设备（ARKit 需真实摄像头，模拟器对 AR 支持有限）。
-4. 配置签名：Target `decorateHelper` 设置 Team / Bundle Identifier（`com.decoratehelper`）。
-5. `⌘R` 运行到真机。
-
-### 命令行编译校验（CI / 无头环境）
-
 ```bash
-xcodebuild -project decorateHelper.xcodeproj -scheme decorateHelper \
-  -configuration Debug -sdk iphonesimulator \
-  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+open decorateHelper.xcodeproj # 直接打开，选择支持 ARKit 的 iPhone 或 iPad
 ```
 
-## AI 出图配置
+新增源文件后可运行 `ruby generate_xcodeproj.rb` 刷新工程（需安装 `xcodeproj` Ruby gem）。
 
-在 `Config/App-Info.plist` 中：
+## 文档
 
-- `AI_USE_MOCK`（默认 `true`）：mock 模式直接返回原始截图，无需任何后端即可跑通全流程。
-- `AIEndpointBaseURL` / `AIEndpointAPIKey`：填入真实 AI 接口地址与鉴权密钥后，置 `AI_USE_MOCK=false` 即走真实网络请求（multipart POST，Bearer 鉴权，30s 超时，超时/离线映射为友好错误并兜底）。
+产品与架构文档见 [`DOC/`](./DOC)：`product/PRODUCT.md`、`architecture/ARCHITECTURE.md`（类图 / 时序图见 `architecture/`）。
 
-## 单元测试
+## 许可
 
-```bash
-xcodebuild test -project decorateHelper.xcodeproj -scheme decorateHelper \
-  -configuration Debug -sdk iphonesimulator \
-  -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO
-```
-
-覆盖：尺寸换算（`Dimensions`）、家具目录与实体生成（`FurnitureCatalog`）、`APIClient` mock 返回。
-
-## 当前范围（P0）与后续
-
-- **P0**：扫描、放置、基础交互、拍照出图（含兜底）、Siri 意图骨架、单元自测。
-- **P1+**：Siri 跨进程驱动 App（需 App Group）、更多家具与材质、真实 AI 后端接入与风格参数、平面尺寸实时重建、撤销/重做。
+本项目用于学习与演示。

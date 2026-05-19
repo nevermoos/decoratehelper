@@ -6,5 +6,6 @@ enum AppError: Error {
     case timeout
     case offline
     case decode(Error)
+    case captureFailed
     case unknown
 }

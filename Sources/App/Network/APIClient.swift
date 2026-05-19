@@ -27,6 +27,10 @@ final class APIClient: Sendable {
     private let config: APIClientConfig
     private let session: URLSession
 
+    var isConfigured: Bool {
+        !config.useMock && config.baseURL.scheme == "https" && config.baseURL.host != "example.com"
+    }
+
     init(config: APIClientConfig, session: URLSession = .shared) {
         self.config = config
         self.session = session
@@ -40,6 +44,7 @@ final class APIClient: Sendable {
             return image
         }
 
+        guard isConfigured else { throw AppError.unknown }
         var request = URLRequest(url: config.baseURL)
         request.httpMethod = "POST"
         request.timeoutInterval = 30
@@ -53,11 +58,13 @@ final class APIClient: Sendable {
         guard let jpeg = image.jpegData(compressionQuality: 0.85) else {
             throw AppError.unknown
         }
-        let req = AIEnhanceRequest(imageBase64: jpeg.base64EncodedString())
-        request.httpBody = Self.multipartBody(boundary: boundary, jpeg: jpeg, style: req.style)
+        request.httpBody = Self.multipartBody(boundary: boundary, jpeg: jpeg, style: "realistic")
 
         do {
-            let (data, _) = try await session.data(for: request)
+            let (data, response) = try await session.data(for: request)
+            guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode) else {
+                throw AppError.network(URLError(.badServerResponse))
+            }
             let resp = try JSONDecoder().decode(AIEnhanceResponse.self, from: data)
             guard resp.code == 0, let imgData = Data(base64Encoded: resp.data), let img = UIImage(data: imgData) else {
                 throw AppError.decode(NSError(domain: "AIEnhance", code: resp.code, userInfo: [NSLocalizedDescriptionKey: resp.message]))
@@ -82,14 +89,14 @@ final class APIClient: Sendable {
     private static func multipartBody(boundary: String, jpeg: Data, style: String) -> Data {
         var body = Data()
         let crlf = "\r\n"
-        body.append("------\(boundary)\(crlf)".data(using: .utf8)!)
+        body.append("--\(boundary)\(crlf)".data(using: .utf8)!)
         body.append("Content-Disposition: form-data; name=\"style\"\(crlf)\(crlf)".data(using: .utf8)!)
         body.append("\(style)\(crlf)".data(using: .utf8)!)
-        body.append("------\(boundary)\(crlf)".data(using: .utf8)!)
+        body.append("--\(boundary)\(crlf)".data(using: .utf8)!)
         body.append("Content-Disposition: form-data; name=\"image\"; filename=\"capture.jpg\"\(crlf)".data(using: .utf8)!)
         body.append("Content-Type: image/jpeg\(crlf)\(crlf)".data(using: .utf8)!)
         body.append(jpeg)
-        body.append("\(crlf)------\(boundary)--\(crlf)".data(using: .utf8)!)
+        body.append("\(crlf)--\(boundary)--\(crlf)".data(using: .utf8)!)
         return body
     }
 }

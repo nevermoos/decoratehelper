@@ -29,12 +29,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>需要访问摄像头以扫描房间并实时放置虚拟家具</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>需要相册权限以保存 AI 生成的装修效果图</string>
-	<key>NSUserActivityTypes</key>
-	<array>
-		<string>PlaceFurnitureIntent</string>
-		<string>CapturePreviewIntent</string>
-	</array>
+	<string>需要相册权限以保存装修布局预览</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>

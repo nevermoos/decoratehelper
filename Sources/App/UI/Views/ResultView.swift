@@ -1,61 +1,66 @@
 import SwiftUI
-import RealityKit
 
-/// 结果页：展示 AI 效果图（或离线兜底原图），支持保存 / 重新生成 / 返回。
 struct ResultView: View {
-    let arView: ARView
-    let vm: ResultViewModel
+    let ar: ARSessionManager
+    @State var vm: ResultViewModel
     let onDone: () -> Void
 
+    @State private var confirmsUpload = false
+
     var body: some View {
-        ZStack {
-            DesignTokens.background.ignoresSafeArea()
-
-            ScrollView {
-                VStack(spacing: 20) {
-                    Text("装修效果图")
-                        .font(.title.bold())
-
-                    if let image = vm.resultImage {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.radiusCard, style: .continuous))
-                            .padding(.horizontal)
-                    } else {
-                        ProgressView()
-                    }
-
-                    if vm.isFallback {
-                        Text("当前为离线预览（原图）")
-                            .font(.footnote)
-                            .foregroundStyle(.orange)
-                    }
-
-                    if vm.isProcessing {
-                        ProgressView("生成中…")
-                    }
-
-                    HStack(spacing: 12) {
-                        RoundedButton(title: "保存到相册") { vm.save() }
-                        RoundedButton(title: "重新生成") {
-                            Task { await vm.retry(from: arView) }
-                        }
-                    }
-                    .padding(.horizontal)
-
-                    if let msg = vm.saveMessage {
-                        Text(msg)
-                            .font(.footnote)
-                            .foregroundStyle(msg.hasPrefix("已保存") ? .green : .orange)
-                            .padding(.horizontal)
-                    }
-
-                    Button("返回扫描") { onDone() }
-                        .padding(.bottom)
-                }
-                .padding(.vertical)
+        VStack(spacing: 16) {
+            HStack {
+                Text("装修预览").font(.title2.bold())
+                Spacer()
+                Button("返回扫描", action: onDone)
             }
+
+            ZStack {
+                if let image = vm.resultImage {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .accessibilityLabel("装修预览 · \(vm.style.rawValue)")
+                } else if !vm.isProcessing {
+                    ContentUnavailableView("暂无预览", systemImage: "camera",
+                                           description: Text("请重新拍摄 AR 场景。"))
+                }
+                if vm.isProcessing {
+                    ProgressView()
+                        .padding()
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            if let message = vm.message {
+                Text(message).font(.footnote).foregroundStyle(.secondary)
+            }
+            if vm.resultImage != nil {
+                HStack {
+                    RoundedButton(title: vm.style == .adjusted ? "显示原图" : "本地调色",
+                                  icon: "slider.horizontal.3", style: .secondary) {
+                        vm.toggleColorAdjustment()
+                    }
+                    RoundedButton(title: "保存到相册", icon: "square.and.arrow.down") {
+                        Task { await vm.save() }
+                    }
+                }
+                if vm.canEnhanceRemotely {
+                    Button("云端增强") { confirmsUpload = true }
+                }
+            }
+            Button("重新拍摄") { Task { await vm.capture(ar: ar) } }
+        }
+        .padding()
+        .foregroundStyle(DesignTokens.textPrimary)
+        .background(DesignTokens.background.ignoresSafeArea())
+        .preferredColorScheme(.dark)
+        .task { await vm.capture(ar: ar) }
+        .confirmationDialog("将把这张室内截图上传到已配置的服务。", isPresented: $confirmsUpload,
+                            titleVisibility: .visible) {
+            Button("上传并增强") { Task { await vm.enhanceRemotely() } }
+            Button("取消", role: .cancel) {}
         }
     }
 }

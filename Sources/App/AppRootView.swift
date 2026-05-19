@@ -1,17 +1,31 @@
 import SwiftUI
 
-/// 根路由：Launch -> Scan。
+/// 根路由：引导页（首启动或手动进入）浮层 + 扫描主页。
 struct AppRootView: View {
-    @State private var showScan = false
+    @State private var container = DependencyContainer.shared
+    @State private var showGuide: Bool
+
+    init() {
+        _showGuide = State(initialValue: !AppSettings.shared.hasSeenGuide)
+    }
 
     var body: some View {
-        if showScan {
+        ZStack {
             ScanView(
-                client: DependencyContainer.shared.apiClient,
-                capturer: DependencyContainer.shared.captureService
+                client: container.apiClient,
+                capturer: container.captureService,
+                canProcessShortcuts: !showGuide,
+                onOpenGuide: { showGuide = true }
             )
-        } else {
-            LaunchView(onStart: { showScan = true })
+
+            if showGuide {
+                LaunchView(onEnter: {
+                    AppSettings.shared.hasSeenGuide = true
+                    withAnimation(.easeInOut(duration: 0.3)) { showGuide = false }
+                })
+                .transition(.opacity)
+                .zIndex(10)
+            }
         }
     }
 }

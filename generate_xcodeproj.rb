@@ -33,7 +33,7 @@ CONFIG_DIR    = File.join(ROOT, 'Config')
 
 APP_PLIST     = 'Config/App-Info.plist'
 
-APP_BUNDLE_ID     = 'com.decoratehelper'
+APP_BUNDLE_ID     = 'com.nevermoos.decoratehelper'
 
 # ---------------------------------------------------------------------------
 # 防御性检查：关键目录/文件存在
@@ -129,9 +129,9 @@ end
 # 系统框架
 # ---------------------------------------------------------------------------
 APP_FRAMEWORKS = %w[
-  SwiftUI.framework RealityKit.framework ARKit.framework Intents.framework
-  IntentsUI.framework UniformTypeIdentifiers.framework Combine.framework
-  Photos.framework UIKit.framework Foundation.framework
+  SwiftUI.framework RealityKit.framework ARKit.framework AppIntents.framework
+  UniformTypeIdentifiers.framework Combine.framework
+  Photos.framework UIKit.framework Foundation.framework CoreImage.framework
 ].freeze
 
 def link_frameworks(project, target, names)

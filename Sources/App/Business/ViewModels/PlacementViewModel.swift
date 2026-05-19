@@ -1,67 +1,88 @@
 import Foundation
 import RealityKit
 
-/// 放置与变换状态：选中项、旋转/缩放数值。
+/// 放置交互的视图模型：在 FurnitureStore（唯一真相源）之上为 UI 提供选中态与变换调节。
+///
+/// UI 只与 PlacementViewModel 打交道：选中家具类型、选中场景中的家具、旋转/缩放、取消选中。
+/// 所有状态变更最终落到 FurnitureStore 并下发到渲染层（ARSessionManager）。
 @MainActor
 @Observable
 final class PlacementViewModel {
-    private let interactor: PlacementInteractor
+    private let store: FurnitureStore
 
+    /// 当前选中并准备放置的家具（来自底部面板）。
     var selectedItem: FurnitureItem?
-    var selectedEntity: ModelEntity?
     var rotationDeg: Double = 0
     var scaleFactor: Double = 1
 
-    /// 选中家具时的回调：由协调器桥接到 ARSessionManager 显示/隐藏选择框。
+    /// 选中框显示/隐藏回调（由协调器桥接到 ARSessionManager）。
     var onShowSelectionBox: ((ModelEntity) -> Void)?
     var onHideSelectionBox: (() -> Void)?
 
-    init(interactor: PlacementInteractor) {
-        self.interactor = interactor
+    init(store: FurnitureStore) {
+        self.store = store
     }
 
+    /// 当前选中的已放置家具实体（用于属性面板显隐与删除）。
+    var selectedEntity: ModelEntity? { store.selectedEntity }
+
+    /// 已放置家具列表（用于决定是否显示拍照按钮）。
+    var items: [PlacedFurniture] { store.items }
+
+    /// 当前是否有选中的已放置家具。
+    var hasSelection: Bool { store.selectedItem != nil }
+
+    /// 从底部面板选择一种家具，作为接下来点击平面放置的「活动家具」（即切换不同家具类型）。
     func select(_ item: FurnitureItem) {
         selectedItem = item
+        store.setActiveType(item.type)
     }
 
-    /// 选中已放置的家具以弹出编辑栏并显示选择框。
-    /// 重复点击同一件家具为幂等操作；切换到不同家具时更新选中对象并同步其变换数值。
+    /// 选中场景中已放置的家具（由射线命中驱动）。重复点击同一件为幂等。
     func selectEntity(_ entity: ModelEntity) {
         guard selectedEntity?.id != entity.id else { return }
-        selectedEntity = entity
-        interactor.setSelected(entity)
-        syncTransform(from: entity)
-        onShowSelectionBox?(entity)
+        guard let id = store.renderer?.id(for: entity) else { return }
+        store.select(id: id)
+        syncTransform()
+        if let e = selectedEntity { onShowSelectionBox?(e) }
     }
 
-    /// 完成初始放置后调用：安装拖拽手势、选中新家具并弹出编辑栏。
+    /// 家具刚被放置后调用：同步选择框与滑杆数值。
     func didPlace(_ entity: ModelEntity) {
-        interactor.attachGestures(to: entity)
-        selectEntity(entity)
+        syncTransform()
+        onShowSelectionBox?(entity)
     }
 
     /// 取消选中，隐藏编辑栏与选择框。仅清理编辑态（不改变已选家具类型）。
     func deselect() {
-        selectedEntity = nil
-        interactor.setSelected(nil)
+        store.deselect()
+        onHideSelectionBox?()
+    }
+
+    /// 整体复位（清除选中家具类型与变换滑杆）。
+    func reset() {
+        store.deselect()
+        selectedItem = nil
+        rotationDeg = 0
+        scaleFactor = 1
         onHideSelectionBox?()
     }
 
     func rotateTo(degrees: Double) {
         rotationDeg = degrees
-        interactor.rotateTo(degrees: degrees)
+        store.setSelectedRotation(degrees: degrees)
     }
 
     func scaleTo(factor: Double) {
-        scaleFactor = factor
-        interactor.scaleTo(factor: factor)
+        let clamped = min(max(factor, 0.1), 3.0)
+        scaleFactor = clamped
+        store.setSelectedScale(clamped)
     }
 
-    /// 将家具当前变换同步到面板滑块（最佳近似：取绕 Y 轴的偏航角与均匀缩放）。
-    private func syncTransform(from entity: ModelEntity) {
-        let q = entity.transform.rotation
-        let yaw = atan2f(q.imag.y, q.real) * 2
-        rotationDeg = Double(yaw) * 180 / .pi
-        scaleFactor = Double(min(3.0, max(0.2, entity.transform.scale.x)))
+    /// 将家具当前变换同步到面板滑块（取绕 Y 轴的偏航角与均匀缩放）。
+    private func syncTransform() {
+        guard let placed = store.selectedItem else { return }
+        rotationDeg = Double(placed.transform.yawRadians) * 180 / .pi
+        scaleFactor = Double(placed.transform.scale)
     }
 }

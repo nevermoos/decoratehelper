@@ -1,70 +1,96 @@
-import Foundation
-import RealityKit
+import SwiftUI
 import UIKit
 import Photos
 
-/// 结果页状态：效果图、处理中、离线兜底标记、保存。
+/// Owns one capture, its current rendition, and the operation shown in the result view.
 @MainActor
 @Observable
 final class ResultViewModel {
-    private let ai: AIEnhanceService
-
-    var resultImage: UIImage?
-    var isProcessing: Bool = false
-    var isFallback: Bool = false
-    var lastError: AppError?
-    var saveMessage: String?
-
-    init(ai: AIEnhanceService) {
-        self.ai = ai
+    enum Style: String, CaseIterable {
+        case original = "原图"
+        case adjusted = "调色"
+        case cloud = "云端增强"
     }
 
-    func generate(from arView: ARView) async {
+    private let service: AIEnhanceService
+    private var original: UIImage?
+    private var adjusted: UIImage?
+    private var cloud: UIImage?
+
+    private(set) var style: Style = .original
+    private(set) var isProcessing = false
+    private(set) var message: String?
+
+    init(service: AIEnhanceService) { self.service = service }
+
+    var canEnhanceRemotely: Bool { service.canEnhanceRemotely }
+    var resultImage: UIImage? {
+        switch style {
+        case .original: original
+        case .adjusted: adjusted
+        case .cloud: cloud
+        }
+    }
+
+    func capture(ar: ARSessionManager) async {
+        guard !isProcessing else { return }
         isProcessing = true
         defer { isProcessing = false }
-        let result = await ai.enhancePreview(from: arView)
-        resultImage = result.image
-        isFallback = result.isFallback
-        lastError = result.error
+        message = nil
+        do {
+            original = try await service.capture(ar: ar)
+            adjusted = nil
+            cloud = nil
+            style = .original
+        } catch is CancellationError {
+            return
+        } catch {
+            message = "截图失败，请重新拍摄。"
+        }
     }
 
-    func retry(from arView: ARView) async {
-        await generate(from: arView)
-    }
-
-    /// 保存效果图到相册。
-    /// 先栅格化为带 CGImage 的 UIImage：若图片底层为 CIImage（或无位图），
-    /// `PHAssetChangeRequest.creationRequestForAsset(from:)` 会抛出未捕获的
-    /// Objective-C 异常导致崩溃；先栅格化可彻底规避该崩溃。
-    func save() {
-        saveMessage = nil
-        guard let source = resultImage, let image = Self.flatten(source) else {
-            saveMessage = "没有可保存的图片"
+    func toggleColorAdjustment() {
+        guard let original, !isProcessing else { return }
+        if style == .adjusted {
+            style = .original
             return
         }
-        PHPhotoLibrary.shared().performChanges {
-            PHAssetChangeRequest.creationRequestForAsset(from: image)
-        } completionHandler: { [weak self] success, error in
-            Task { @MainActor in
-                if success {
-                    self?.saveMessage = "已保存到相册"
-                } else {
-                    self?.saveMessage = "保存失败：\(error?.localizedDescription ?? "未知错误")"
-                }
-            }
+        adjusted = adjusted ?? service.adjustColors(original)
+        if adjusted != nil { style = .adjusted }
+        else { message = "调色失败，原图仍可保存。" }
+    }
+
+    func enhanceRemotely() async {
+        guard let original, canEnhanceRemotely, !isProcessing else { return }
+        isProcessing = true
+        defer { isProcessing = false }
+        message = nil
+        do {
+            cloud = try await service.enhanceRemotely(original)
+            try Task.checkCancellation()
+            style = .cloud
+        } catch is CancellationError {
+            return
+        } catch {
+            message = "云端增强失败，现有预览仍可保存。"
         }
     }
 
-    /// 将图片栅格化为带 CGImage 的 UIImage（CIImage 兜底也能安全保存）。
-    private static func flatten(_ image: UIImage) -> UIImage? {
-        if let cg = image.cgImage {
-            return UIImage(cgImage: cg, scale: image.scale, orientation: image.imageOrientation)
+    func save() async {
+        guard let resultImage, !isProcessing else { return }
+        isProcessing = true
+        defer { isProcessing = false }
+        message = nil
+        let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        guard status == .authorized || status == .limited else {
+            message = "请在系统设置中允许添加照片。"
+            return
         }
-        let size = image.size
-        UIGraphicsBeginImageContextWithOptions(size, false, image.scale)
-        image.draw(in: CGRect(origin: .zero, size: size))
-        let result = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        return result
+        do {
+            try await PhotoSaver.shared.save(resultImage)
+            message = "已保存到相册"
+        } catch {
+            message = "保存失败：\(error.localizedDescription)"
+        }
     }
 }
