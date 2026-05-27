@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>需要访问摄像头以扫描房间并实时放置虚拟家具</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>在日照模式下估算房间经纬度并对齐真北。家具模式无需定位。</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>需要相册权限以保存装修布局预览</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
