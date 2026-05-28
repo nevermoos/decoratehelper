@@ -17,6 +17,7 @@ enum DesignTokens {
 
     /// 强调色按下态
     static let accentPressed = Color(hex: "#22B8A6")
+    static let sunlight = Color(hex: "#F5BC55")
 
     /// 危险 / 删除（#F87171）
     static let danger = Color(hex: "#F87171")
