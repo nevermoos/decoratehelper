@@ -5,6 +5,7 @@ import RealityKit
 ///
 /// 状态层只描述「有哪些家具、各自变换如何」；渲染层负责把状态同步到 RealityKit 场景。
 /// 这样家具的增删改查全部收敛到 FurnitureStore，AR 层只做单向渲染，避免双份状态互相漂移。
+@MainActor
 protocol FurnitureSceneRenderer: AnyObject {
     /// 新增一件家具并返回其根实体。
     @discardableResult
@@ -50,11 +51,11 @@ final class FurnitureStore {
     /// 返回新建的根实体（供 UI 立即选中并弹出编辑栏）。
     @discardableResult
     func placeActive(at worldTransform: matrix_float4x4) -> ModelEntity? {
-        guard let item = activeItem else { return nil }
+        guard let item = activeItem, let renderer else { return nil }
         let transform = FurnitureTransform(position: worldTransform.translation, yawRadians: 0, scale: 1)
         let placed = PlacedFurniture(type: item.type, item: item, transform: transform)
         items.append(placed)
-        let entity = renderer?.addFurniture(placed)
+        let entity = renderer.addFurniture(placed)
         selectedID = placed.id
         return entity
     }
@@ -76,6 +77,12 @@ final class FurnitureStore {
         guard let id = selectedID, let idx = items.firstIndex(where: { $0.id == id }) else { return }
         items[idx].transform.scale = Float(factor)
         renderer?.updateFurniture(items[idx])
+    }
+
+    func moveSelected(to position: SIMD3<Float>) {
+        guard let index = items.firstIndex(where: { $0.id == selectedID }) else { return }
+        items[index].transform.position = position
+        renderer?.updateFurniture(items[index])
     }
 
     // MARK: - 删除 / 清空

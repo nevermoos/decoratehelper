@@ -13,9 +13,7 @@ struct FurnitureTransform {
 
     /// 转成 RealityKit 实体变换（绕 Y 轴旋转 + 等比缩放 + 平移）。
     func toTransform() -> Transform {
-        let c = cos(yawRadians)
-        let s = sin(yawRadians)
-        let rotation = simd_quatf(ix: 0, iy: s, iz: 0, r: c)
+        let rotation = simd_quatf(angle: yawRadians, axis: SIMD3<Float>(0, 1, 0))
         return Transform(scale: SIMD3<Float>(repeating: scale),
                          rotation: rotation,
                          translation: position)

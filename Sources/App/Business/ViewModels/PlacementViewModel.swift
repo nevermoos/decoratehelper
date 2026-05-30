@@ -31,6 +31,7 @@ final class PlacementViewModel {
 
     /// 当前是否有选中的已放置家具。
     var hasSelection: Bool { store.selectedItem != nil }
+    var placedItem: FurnitureItem? { store.selectedItem?.item }
 
     /// 从底部面板选择一种家具，作为接下来点击平面放置的「活动家具」（即切换不同家具类型）。
     func select(_ item: FurnitureItem) {
@@ -58,6 +59,8 @@ final class PlacementViewModel {
         store.deselect()
         onHideSelectionBox?()
     }
+
+    func clearPendingItem() { selectedItem = nil }
 
     /// 整体复位（清除选中家具类型与变换滑杆）。
     func reset() {
