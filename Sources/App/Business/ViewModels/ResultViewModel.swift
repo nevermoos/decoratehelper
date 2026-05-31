@@ -13,7 +13,7 @@ final class ResultViewModel {
     }
 
     private let service: AIEnhanceService
-    private var original: UIImage?
+    private let original: UIImage
     private var adjusted: UIImage?
     private var cloud: UIImage?
 
@@ -21,7 +21,10 @@ final class ResultViewModel {
     private(set) var isProcessing = false
     private(set) var message: String?
 
-    init(service: AIEnhanceService) { self.service = service }
+    init(service: AIEnhanceService, original: UIImage) {
+        self.service = service
+        self.original = original
+    }
 
     var canEnhanceRemotely: Bool { service.canEnhanceRemotely }
     var resultImage: UIImage? {
@@ -32,25 +35,8 @@ final class ResultViewModel {
         }
     }
 
-    func capture(ar: ARSessionManager) async {
-        guard !isProcessing else { return }
-        isProcessing = true
-        defer { isProcessing = false }
-        message = nil
-        do {
-            original = try await service.capture(ar: ar)
-            adjusted = nil
-            cloud = nil
-            style = .original
-        } catch is CancellationError {
-            return
-        } catch {
-            message = "截图失败，请重新拍摄。"
-        }
-    }
-
     func toggleColorAdjustment() {
-        guard let original, !isProcessing else { return }
+        guard !isProcessing else { return }
         if style == .adjusted {
             style = .original
             return
@@ -61,7 +47,7 @@ final class ResultViewModel {
     }
 
     func enhanceRemotely() async {
-        guard let original, canEnhanceRemotely, !isProcessing else { return }
+        guard canEnhanceRemotely, !isProcessing else { return }
         isProcessing = true
         defer { isProcessing = false }
         message = nil

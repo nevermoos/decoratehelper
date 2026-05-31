@@ -67,12 +67,12 @@
       <BuildableProductRunnable
          runnableDebuggingMode = "0">
          <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "decorateHelper"
-               BuildableName = "decorateHelper.app"
-               BlueprintName = "decorateHelper"
-               ReferencedContainer = "container:decorateHelper.xcodeproj">
-            </BuildableReference>
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "decorateHelper"
+            BuildableName = "decorateHelper.app"
+            BlueprintName = "decorateHelper"
+            ReferencedContainer = "container:decorateHelper.xcodeproj">
+         </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
    <ProfileAction
@@ -84,12 +84,12 @@
       <BuildableProductRunnable
          runnableDebuggingMode = "0">
          <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "decorateHelper"
-               BuildableName = "decorateHelper.app"
-               BlueprintName = "decorateHelper"
-               ReferencedContainer = "container:decorateHelper.xcodeproj">
-            </BuildableReference>
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "decorateHelper"
+            BuildableName = "decorateHelper.app"
+            BlueprintName = "decorateHelper"
+            ReferencedContainer = "container:decorateHelper.xcodeproj">
+         </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
    <AnalyzeAction

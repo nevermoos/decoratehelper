@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct ResultView: View {
-    let ar: ARSessionManager
     @State var vm: ResultViewModel
     let onDone: () -> Void
 
@@ -50,13 +49,11 @@ struct ResultView: View {
                     Button("云端增强") { confirmsUpload = true }
                 }
             }
-            Button("重新拍摄") { Task { await vm.capture(ar: ar) } }
         }
         .padding()
         .foregroundStyle(DesignTokens.textPrimary)
         .background(DesignTokens.background.ignoresSafeArea())
         .preferredColorScheme(.dark)
-        .task { await vm.capture(ar: ar) }
         .confirmationDialog("将把这张室内截图上传到已配置的服务。", isPresented: $confirmsUpload,
                             titleVisibility: .visible) {
             Button("上传并增强") { Task { await vm.enhanceRemotely() } }

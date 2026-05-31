@@ -1,112 +1,87 @@
 import SwiftUI
-import AVFoundation
 
-/// 引导页（对应 Ardot 设计稿 01 · Onboarding）
 struct LaunchView: View {
-    let onEnter: () -> Void
-
-    @State private var requesting = false
+    let onStart: (RoomTool) -> Void
+    let onDemo: () -> Void
 
     var body: some View {
-        ZStack {
-            DesignTokens.background.ignoresSafeArea()
-
-            // 顶部柔光
-            RadialGradient(
-                colors: [DesignTokens.accent.opacity(0.18), .clear],
-                center: .top, startRadius: 40, endRadius: 360
-            )
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 22) {
-                    header
-                    featureSection
-                    enterButton
-                    Spacer(minLength: 8)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                header
+                VStack(spacing: 12) {
+                    startButton(tool: .sunlight, title: "扫描房间与日照",
+                                detail: "标定窗户，试试不同日期的阳光和家具布局。",
+                                accent: DesignTokens.sunlight)
+                    startButton(tool: .furniture, title: "直接摆家具",
+                                detail: "使用相机扫描地面，无需定位。",
+                                accent: DesignTokens.accent)
                 }
-                .padding(.horizontal, DesignTokens.padL)
-                .padding(.top, 14)
-                .padding(.bottom, 28)
+
+                Button(action: onDemo) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "square.dashed")
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("试用日照示例").font(.headline)
+                            Text("用示例房间体验日期、时间与投影").font(.subheadline)
+                                .foregroundStyle(DesignTokens.textSecondary)
+                        }
+                        Spacer()
+                        Image(systemName: "arrow.up.right")
+                    }
+                    .padding(.vertical, 8)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("sunlight.example")
+                .foregroundStyle(DesignTokens.textPrimary)
             }
+            .frame(maxWidth: 600)
+            .padding(.horizontal, 24)
+            .padding(.top, 36)
+            .padding(.bottom, 28)
+            .frame(maxWidth: .infinity)
         }
+        .background(DesignTokens.background.ignoresSafeArea())
     }
 
     private var header: some View {
-        VStack(spacing: 10) {
-            ZStack {
-                Circle()
-                    .fill(DesignTokens.glassFill)
-                    .frame(width: 84, height: 84)
-                Image(systemName: "house.fill")
-                    .font(.system(size: 38, weight: .semibold))
-                    .foregroundStyle(DesignTokens.accent)
-            }
-            Text("装修助手")
-                .font(.system(size: DesignTokens.titleHero, weight: .bold))
+        VStack(alignment: .leading, spacing: 18) {
+            Image(systemName: "sun.max")
+                .font(.system(size: 30, weight: .medium))
+                .foregroundStyle(DesignTokens.sunlight)
+                .frame(width: 66, height: 66)
+                .background(DesignTokens.sunlight.opacity(0.12), in: RoundedRectangle(cornerRadius: 22))
+                .accessibilityHidden(true)
+            Text("装修助手").font(.system(.largeTitle, design: .rounded, weight: .bold))
                 .foregroundStyle(DesignTokens.textPrimary)
-            Text("扫描房间 · 自由摆布家具 · 离线拍照与调色")
-                .font(.system(size: DesignTokens.body))
+                .accessibilityAddTraits(.isHeader)
+            Text("在同一个房间里，先看阳光，再试家具。")
+                .font(.title3)
                 .foregroundStyle(DesignTokens.textSecondary)
-                .multilineTextAlignment(.center)
-        }
-        .padding(.top, 18)
-    }
-
-    private var featureSection: some View {
-        VStack(spacing: 12) {
-            FeatureRow(icon: "viewfinder", title: "扫描房间",
-                       desc: "缓慢移动手机，自动识别地面与墙面")
-            FeatureRow(icon: "move.3d", title: "自由摆布家具",
-                       desc: "真实比例摆放，阴影帮你确认位置")
-            FeatureRow(icon: "camera", title: "拍照保存",
-                       desc: "截图保留家具摆放，支持本地调色")
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var enterButton: some View {
-        RoundedButton(title: requesting ? "正在请求相机权限…" : "开始体验") {
-            requesting = true
-            switch AVCaptureDevice.authorizationStatus(for: .video) {
-            case .authorized: onEnter()
-            case .notDetermined:
-                AVCaptureDevice.requestAccess(for: .video) { _ in
-                    Task { @MainActor in onEnter() }
-                }
-            default: onEnter()
-            }
-        }
-        .disabled(requesting)
-    }
-}
-
-private struct FeatureRow: View {
-    let icon: String
-    let title: String
-    let desc: String
-
-    var body: some View {
-        GlassCard(radius: DesignTokens.radiusM, padding: 0) {
-            HStack(spacing: 14) {
-                Image(systemName: icon)
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(DesignTokens.accent)
-                    .frame(width: 44, height: 44)
-                    .background(DesignTokens.glassFill)
-                    .clipShape(RoundedRectangle(cornerRadius: DesignTokens.radiusS))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title)
-                        .font(.system(size: DesignTokens.body, weight: .semibold))
-                        .foregroundStyle(DesignTokens.textPrimary)
-                    Text(desc)
-                        .font(.system(size: DesignTokens.caption))
-                        .foregroundStyle(DesignTokens.textSecondary)
+    private func startButton(tool: RoomTool, title: String, detail: String, accent: Color) -> some View {
+        Button { onStart(tool) } label: {
+            HStack(alignment: .top, spacing: 14) {
+                Image(systemName: tool.symbol)
+                    .font(.title3)
+                    .foregroundStyle(accent)
+                    .frame(width: 42, height: 42)
+                    .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(title).font(.headline).foregroundStyle(DesignTokens.textPrimary)
+                    Text(detail).font(.subheadline).foregroundStyle(DesignTokens.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(accent)
             }
-            .padding(DesignTokens.padM)
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DesignTokens.surface, in: RoundedRectangle(cornerRadius: 20))
         }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("room.start.\(tool.rawValue)")
     }
 }

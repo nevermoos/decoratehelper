@@ -9,8 +9,16 @@ import UIKit
 final class ARSessionManager: NSObject {
     let arView: ARView
 
-    var isScanning: Bool = true
-    var planeCount: Int = 0
+    private(set) var isScanning = false
+    private(set) var northAligned = false
+    private(set) var isTracking = false
+    private(set) var sessionMessage: String?
+    private(set) var floorPlane: Plane3D?
+    private(set) var wallCount = 0
+
+    private var surfaces = RoomSurfaces()
+    private var surfaceGuidesVisible = true
+    private var planeAnchors: [UUID: AnchorEntity] = [:]
 
     /// 已放置家具（实例 ID → 根实体），由 FurnitureSceneRenderer 协议维护，唯一真相源在 FurnitureStore。
     private var entities: [UUID: ModelEntity] = [:]
@@ -19,44 +27,82 @@ final class ARSessionManager: NSObject {
     private var planeMeshes: [UUID: ModelEntity] = [:]
     private var selectionBox: Entity?
 
-    private let delegateBridge: ARDelegateBridge
-
     override init() {
         let arView = ARView(frame: .zero, cameraMode: .ar, automaticallyConfigureSession: false)
         self.arView = arView
-        self.delegateBridge = ARDelegateBridge()
         super.init()
-        delegateBridge.manager = self
-        arView.session.delegate = delegateBridge
-        configure()
+        arView.session.delegateQueue = .main
+        arView.session.delegate = self
+        arView.renderOptions.remove(.disableGroundingShadows)
     }
 
-    func configure() {
-        let configuration = ARWorldTrackingConfiguration()
-        configuration.planeDetection = [.horizontal, .vertical]
-        configuration.environmentTexturing = .automatic
-        // LiDAR 设备开启网格重建：显著提升地面/平面的识别成功率与稳定性。
-        // 非 LiDAR 设备自动跳过，行为不变（仅依赖平面检测）。
-        if ARWorldTrackingConfiguration.supportsSceneReconstruction(.meshWithClassification) {
-            configuration.sceneReconstruction = .meshWithClassification
-        }
-        // 弱光/纹理稀疏场景下保持自动对焦，增强特征提取与建图质量。
-        configuration.isAutoFocusEnabled = true
-        // 重力对齐使水平地面更稳定、更易被正确识别为 horizontal 平面。
-        configuration.worldAlignment = .gravity
-        arView.session.run(configuration, options: [])
-        // 确保 RealityKit 自动接触阴影（grounding shadows）开启，使家具在检测到的地面上投下阴影，避免「悬空感」。
-        arView.renderOptions = arView.renderOptions.subtracting(.disableGroundingShadows)
-    }
-
-    func start() {
-        isScanning = true
-        configure()
+    func start(northAligned: Bool) {
+        guard !isScanning else { return }
+        run(northAligned: northAligned, reset: false)
     }
 
     func pause() {
+        guard isScanning else { return }
         arView.session.pause()
         isScanning = false
+        isTracking = false
+    }
+
+    func resetRoom(northAligned: Bool) {
+        surfaces = RoomSurfaces()
+        floorPlane = nil
+        wallCount = 0
+        for anchor in planeAnchors.values { arView.scene.removeAnchor(anchor) }
+        planeAnchors.removeAll()
+        planeMeshes.removeAll()
+        run(northAligned: northAligned, reset: true)
+    }
+
+    private func run(northAligned: Bool, reset: Bool) {
+        let configuration = ARWorldTrackingConfiguration()
+        configuration.worldAlignment = northAligned ? .gravityAndHeading : .gravity
+        configuration.planeDetection = [.horizontal, .vertical]
+        configuration.environmentTexturing = .automatic
+        if ARWorldTrackingConfiguration.supportsSceneReconstruction(.meshWithClassification) {
+            configuration.sceneReconstruction = .meshWithClassification
+        }
+        self.northAligned = northAligned
+        isScanning = true
+        isTracking = false
+        sessionMessage = nil
+        arView.session.run(configuration, options: reset ? [.resetTracking, .removeExistingAnchors, .resetSceneReconstruction] : [])
+    }
+
+    func furnitureFloorPoint(at screenPoint: CGPoint) -> SIMD3<Float>? {
+        guard isTracking, let floorPlane else { return nil }
+        let hits = arView.raycast(from: screenPoint, allowing: .existingPlaneGeometry, alignment: .horizontal)
+        if let point = hits.map(\.worldTransform.translation).first(where: { abs($0.y - floorPlane.point.y) < 0.12 }) {
+            return SIMD3(point.x, floorPlane.point.y, point.z)
+        }
+        // A classified LiDAR floor can be ready before ARKit emits a plane anchor.
+        // Restrict the fallback to an estimated horizontal surface near that floor.
+        let estimates = arView.raycast(from: screenPoint, allowing: .estimatedPlane, alignment: .horizontal)
+        guard let point = estimates.map(\.worldTransform.translation)
+            .first(where: { abs($0.y - floorPlane.point.y) < 0.08 }) else { return nil }
+        return SIMD3(point.x, floorPlane.point.y, point.z)
+    }
+
+    struct WallHit {
+        let point: SIMD3<Float>
+        let anchorID: UUID
+        let camera: SIMD3<Float>
+    }
+
+    func wallHit(at screenPoint: CGPoint, on wallID: String) -> WallHit? {
+        guard isTracking, let frame = arView.session.currentFrame else { return nil }
+        let target: ARRaycastQuery.Target = wallID.isEmpty ? .existingPlaneGeometry : .existingPlaneInfinite
+        for hit in arView.raycast(from: screenPoint, allowing: target, alignment: .vertical) {
+            guard let wall = hit.anchor as? ARPlaneAnchor,
+                  wallID.isEmpty || wall.identifier.uuidString == wallID else { continue }
+            return .init(point: hit.worldTransform.translation, anchorID: wall.identifier,
+                         camera: frame.camera.transform.translation)
+        }
+        return nil
     }
 
     /// 屏幕点击命中已放置的家具：返回其根实体。
@@ -163,16 +209,12 @@ final class ARSessionManager: NSObject {
 
         entities[item.id] = entity
         furnitureAnchors[item.id] = anchor
-        attachDragGesture(to: entity)
         return entity
     }
 
-    /// 现有家具变换变化后同步到场景：保留当前世界位置（可能已被拖拽改变），仅更新朝向与缩放。
+    /// All transforms are applied from the store, including floor-constrained drags.
     func updateFurniture(_ item: PlacedFurniture) {
-        guard let entity = entities[item.id] else { return }
-        entity.setOrientation(simd_quatf(angle: item.transform.yawRadians, axis: SIMD3<Float>(0, 1, 0)),
-                              relativeTo: nil)
-        entity.setScale(SIMD3<Float>(repeating: item.transform.scale), relativeTo: nil)
+        entities[item.id]?.transform = item.transform.toTransform()
     }
 
     /// 按实例 ID 移除家具及其锚点。
@@ -203,82 +245,85 @@ final class ARSessionManager: NSObject {
         entities.first(where: { $0.value === entity })?.key
     }
 
-    /// 安装 RealityKit 内置平移手势：拖拽即在场景中移动家具。
-    private func attachDragGesture(to entity: ModelEntity) {
-        arView.installGestures([.translation], for: entity)
-    }
-
-    // MARK: - 拍照辅助
-
-    /// 拍照时隐藏/恢复检测到的平面半透明高亮，使其不被拍进照片。
     func setPlanesHidden(_ hidden: Bool) {
-        for mesh in planeMeshes.values {
-            mesh.isEnabled = !hidden
-        }
+        surfaceGuidesVisible = !hidden
+        for mesh in planeMeshes.values { mesh.isEnabled = !hidden }
     }
 
-    // MARK: - 平面回调（由 delegate bridge 在 MainActor 调用）
-
-    fileprivate func handleAdded(_ anchors: [ARAnchor]) {
+    private func updateSurfaces(_ anchors: [ARAnchor]) {
+        guard isScanning else { return }
         for anchor in anchors {
             if let plane = anchor as? ARPlaneAnchor {
-                addPlaneMesh(for: plane)
-                planeCount += 1
+                surfaces.updatePlane(plane)
+                updateGuide(for: plane)
+            } else if let mesh = anchor as? ARMeshAnchor {
+                surfaces.updateMesh(mesh)
             }
+        }
+        refreshSurfaces()
+    }
+
+    private func refreshSurfaces() {
+        wallCount = surfaces.walls.count
+        let cameraHeight = arView.session.currentFrame?.camera.transform.translation.y
+        let candidate = surfaces.floorHeight(cameraHeight: cameraHeight)
+        if let candidate {
+            if let floorPlane, abs(floorPlane.point.y - candidate) < 0.008 { return }
+            floorPlane = Plane3D(point: SIMD3(0, candidate, 0), normal: SIMD3(0, 1, 0))
+        } else {
+            floorPlane = nil
         }
     }
 
-    fileprivate func handleUpdated(_ anchors: [ARAnchor]) {
-        for anchor in anchors {
-            if let plane = anchor as? ARPlaneAnchor,
-               let entity = planeMeshes[plane.identifier] {
-                // 平面被 ARKit 细化（尺寸随时间扩展）时同步更新可视化网格，
-                // 让用户直观看到地面随扫描逐渐"长出来"，强化识别反馈。
-                let extent = plane.planeExtent
-                entity.model?.mesh = MeshResource.generatePlane(width: extent.width, height: extent.height)
-            }
-        }
-    }
-
-    private func addPlaneMesh(for plane: ARPlaneAnchor) {
+    private func updateGuide(for plane: ARPlaneAnchor) {
         let extent = plane.planeExtent
-        let mesh = MeshResource.generatePlane(width: extent.width, height: extent.height)
-        var material = SimpleMaterial(color: .gray, roughness: 1.0, isMetallic: false)
-        material.color = SimpleMaterial.BaseColor(
-            tint: UIColor.systemTeal.withAlphaComponent(0.32),
-            texture: nil
-        )
-        let entity = ModelEntity(mesh: mesh, materials: [material])
-        entity.orientation = simd_quatf(angle: -.pi / 2, axis: SIMD3<Float>(1, 0, 0))
-
-        let anchorEntity = AnchorEntity(anchor: plane)
-        anchorEntity.addChild(entity)
-        arView.scene.addAnchor(anchorEntity)
-        planeMeshes[plane.identifier] = entity
+        guard extent.width > 0.02, extent.height > 0.02 else { return }
+        let mesh = MeshResource.generatePlane(width: extent.width, depth: extent.height)
+        let entity: ModelEntity
+        if let existing = planeMeshes[plane.identifier] {
+            existing.model?.mesh = mesh
+            entity = existing
+        } else {
+            let tint: UIColor = plane.alignment == .vertical ? .systemBlue : .systemTeal
+            entity = ModelEntity(mesh: mesh, materials: [UnlitMaterial(color: tint.withAlphaComponent(0.17))])
+            let anchor = AnchorEntity(anchor: plane)
+            anchor.addChild(entity)
+            planeMeshes[plane.identifier] = entity
+            planeAnchors[plane.identifier] = anchor
+            arView.scene.addAnchor(anchor)
+        }
+        entity.position = plane.center + SIMD3(0, 0.004, 0)
+        entity.orientation = simd_quatf(angle: extent.rotationOnYAxis, axis: SIMD3(0, 1, 0))
+        entity.isEnabled = surfaceGuidesVisible
     }
 }
 
-/// ARSessionManager 作为 FurnitureSceneRenderer：把 FurnitureStore 的状态同步到 RealityKit 场景。
-/// 该协议本身未隔离，但实现跑在 MainActor；用 @preconcurrency 兼容（同 ARDelegateBridge 的桥接方式）。
-extension ARSessionManager: @preconcurrency FurnitureSceneRenderer {}
+extension ARSessionManager: FurnitureSceneRenderer {}
 
-/// ARSessionDelegate 桥接。
-/// 桥接类本身保持非隔离（否则与 ARSessionDelegate 这一非隔离协议冲突）；
-/// 方法标注 @MainActor，并配合 @preconcurrency 一致性声明，允许在回调中直接转发到
-/// MainActor 的 manager。ARKit 在后台线程调用这些回调，但本 P0 仅做轻量平面反馈，
-/// 后续如需严格线程安全可改为显式 hop（见备注）。
-private final class ARDelegateBridge: NSObject {
-    weak var manager: ARSessionManager?
+extension ARSessionManager: @preconcurrency ARSessionDelegate {
+    func session(_ session: ARSession, didAdd anchors: [ARAnchor]) { updateSurfaces(anchors) }
+    func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) { updateSurfaces(anchors) }
 
-    @MainActor
-    func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
-        manager?.handleAdded(anchors)
+    func session(_ session: ARSession, didRemove anchors: [ARAnchor]) {
+        for anchor in anchors {
+            surfaces.remove(anchor.identifier)
+            planeMeshes.removeValue(forKey: anchor.identifier)
+            if let guide = planeAnchors.removeValue(forKey: anchor.identifier) { arView.scene.removeAnchor(guide) }
+        }
+        refreshSurfaces()
     }
 
-    @MainActor
-    func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) {
-        manager?.handleUpdated(anchors)
+    func session(_ session: ARSession, cameraDidChangeTrackingState camera: ARCamera) {
+        isTracking = isScanning && camera.trackingState == .normal
+        if isTracking { refreshSurfaces() }
+    }
+
+    func sessionWasInterrupted(_ session: ARSession) { isTracking = false }
+    func sessionShouldAttemptRelocalization(_ session: ARSession) -> Bool { true }
+
+    func session(_ session: ARSession, didFailWithError error: Error) {
+        isTracking = false
+        isScanning = false
+        sessionMessage = "无法继续追踪当前房间。请重新扫描。"
     }
 }
-
-extension ARDelegateBridge: @preconcurrency ARSessionDelegate {}

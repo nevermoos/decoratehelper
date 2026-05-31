@@ -17,12 +17,6 @@ final class AIEnhanceService {
     var canEnhanceRemotely: Bool { client.isConfigured }
 
     func capture(ar: ARSessionManager) async throws -> UIImage {
-        ar.setSelectionHidden(true)
-        ar.setPlanesHidden(true)
-        defer {
-            ar.setSelectionHidden(false)
-            ar.setPlanesHidden(false)
-        }
         guard let image = await capturer.capture(ar.arView), image.size.width > 0, image.size.height > 0 else {
             throw AppError.captureFailed
         }

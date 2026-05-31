@@ -8,53 +8,80 @@
 
 /* Begin PBXBuildFile section */
 		0034F2DE9F257F8FEFB590CF /* CapturePreviewIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8065EABC119BB276DE98EC87 /* CapturePreviewIntent.swift */; };
+		035E657B81C5EB5E4A0884B4 /* SolarQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF7E57C2F8E88EB41240F527 /* SolarQuery.swift */; };
 		0610A1B849552246D36DC266 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75E8BDA612CDA90705EF6560 /* DesignTokens.swift */; };
 		089CB4CDE19A8DBD0C6A546C /* PlacedFurniture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BAFEAB6459D8AC30D9D77FC /* PlacedFurniture.swift */; };
+		093B0EAC0FCEE56218619BBF /* SolarPosition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78FBCAB27C9D2077DA704155 /* SolarPosition.swift */; };
+		0BD6E227BECEBA30D620321E /* SunlightProjectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75164A416E898E6B515258D7 /* SunlightProjectionTests.swift */; };
 		0C6A221B4F975A28A153D621 /* Intents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BE9DBD1F7B4B2C156AF28C70 /* Intents.framework */; };
 		16EC7BE568DA660897E2BC95 /* FurnitureItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 084D66494A0140E8B44171EF /* FurnitureItem.swift */; };
+		17A2A19871679F84F640CCA1 /* SunlightResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF83EADFCFB15CFF39631B3 /* SunlightResult.swift */; };
+		17F7B673042859833E83B2E6 /* SunlightScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE20AE0A5717E622A2F798D8 /* SunlightScene.swift */; };
+		2130BAACF07B16E7DE267475 /* NOAASolarPositionCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC9DD631CAE52D0FF305D789 /* NOAASolarPositionCalculatorTests.swift */; };
+		21E6ACA086B5713099253FDB /* WindowPolygon.swift in Sources */ = {isa = PBXBuildFile; fileRef = B490FBCAC7F002BC3489F431 /* WindowPolygon.swift */; };
 		24538A8B824A1A0A4063504A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A41FDE1FF0CF34F01F0B9EC3 /* Foundation.framework */; };
+		2557824C64288E40E075AE9E /* SunlightDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE5FF9456CBCFC406EDCDEF6 /* SunlightDemoView.swift */; };
 		288F30431A205ECFFA8516AB /* Photos.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F4598C37A7B761856528F943 /* Photos.framework */; };
-		29E1B63AA508150005CBAE68 /* ScanViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F81315C1EB75E706FF424AC /* ScanViewModel.swift */; };
 		2A370A97402B62E2CCBB7B61 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 482F36C750A6D2A9228628E7 /* Foundation.framework */; };
+		2ABC18D48BA9299F80F03A22 /* SunVectorConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A8462DAA6405976A28FD91E /* SunVectorConverter.swift */; };
 		2C42999E9E6ED24780420134 /* RoundedButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 284C636F8E887C721152A7C7 /* RoundedButton.swift */; };
 		2DB5319A4C0812C4879D4279 /* Dimensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1018F4227A8A818DEAB5F7C9 /* Dimensions.swift */; };
 		306DF4825938E753E571846E /* ARViewRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C4631545772911D9F8CBD92 /* ARViewRepresentable.swift */; };
 		32BC3AC6B1B2E7CB400F2E3F /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DECCF8C85DB5D524761A2F4 /* UIKit.framework */; };
 		4064C30ACB87B648E7193DB4 /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 948E4406B9A6D71C1ECA6077 /* AppError.swift */; };
 		43216E7082D0D73C89B5D03C /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F5EAA92945B0BF74FA3C5CF8 /* UniformTypeIdentifiers.framework */; };
+		459E94B5B560884AE965FAB8 /* WindowRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D2C85307EC18C3064913469 /* WindowRenderer.swift */; };
+		4AB695A3AE18470067BCDCC2 /* GeometryTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE6C015C7748328A08152C84 /* GeometryTypes.swift */; };
+		4BA3F73BC9D7F7BD8BC3085D /* RoomLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B257ADE5ADBDB7F13AA3DAAB /* RoomLocation.swift */; };
 		4D33FA6AC5D39D8AF960AFD5 /* ARKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A301AB443C39247E0FFD70E7 /* ARKit.framework */; };
+		501D3406CF24D78BB01C4AB4 /* SunRayRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C39DA0799030FFDE0E2EDD88 /* SunRayRenderer.swift */; };
 		51088AC1BCD5EA31CC393386 /* FurnitureCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F22816A5EF4753D96BC9FC6C /* FurnitureCatalog.swift */; };
+		5154251F7E83575867316344 /* FloorHighlightRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62019D006B267F54AFFFD497 /* FloorHighlightRenderer.swift */; };
 		58BC4178A25A7944AB9DB516 /* APIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C90B9306398D7DED930F185 /* APIClientTests.swift */; };
 		5AA005D54E18D92F0E4915ED /* PlaceFurnitureIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22342B18E1CF9FD1931C18F2 /* PlaceFurnitureIntent.swift */; };
 		5DBCE490D7C2D1FBF85ED0C1 /* PropertiesPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67993225B503B9E0487521FB /* PropertiesPanel.swift */; };
 		5FA41D9D91874CEE9AD8B3C1 /* FurnitureStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88C6A46FCFDF683BA69C60D1 /* FurnitureStore.swift */; };
 		6004F4AB69D4863B73553124 /* GlassCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC4C182F45410CCAE1A64A78 /* GlassCard.swift */; };
 		65BD011392AEABE65D479FE3 /* FurnitureBottomPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69B22CA5E46D54662AA87E2B /* FurnitureBottomPanel.swift */; };
+		6AE31AE34AE74E2DF660BF89 /* SunlightSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84D48D5BBEED996C67A50CB7 /* SunlightSample.swift */; };
 		6CA387B0B2B5FC8B0E0C56DC /* LaunchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F8E8918AC7A1DF0BA45B3FC /* LaunchView.swift */; };
+		6DDF675E372F8EC70EE76E9C /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A41FDE1FF0CF34F01F0B9EC3 /* Foundation.framework */; };
+		71E3A1BAF9F97C585D59856A /* ComputeSunlightUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9801E54153DFF458EBDE112 /* ComputeSunlightUseCase.swift */; };
 		71F8378EC359438288480113 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1238D6A9A4D489BD920A6505 /* Assets.xcassets */; };
 		749DFAE2C22D375A3B28B786 /* PhotoSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 727E9ED229797DC1E4571889 /* PhotoSaver.swift */; };
 		74E1BEB7E599C4D41AC460E1 /* Combine.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7E8280A3B7144C5DF2FD01A6 /* Combine.framework */; };
+		77C5B25CFC752760BBDD9744 /* ShowSunlightIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD6184C3F31920AD2C44B328 /* ShowSunlightIntent.swift */; };
+		7973F12596BEB2F98B8EDF12 /* SunlightStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F8746E8A37E74B07760C65 /* SunlightStudy.swift */; };
 		7ADD8598C2DC19DBE02F64C4 /* FurniturePanelViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F082B6569B7368D1812AFED /* FurniturePanelViewModel.swift */; };
 		7B324A2EA09C3F747C109065 /* AppRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F2AB561D75EA782779ECF4 /* AppRootView.swift */; };
+		7EBBB94CCB1AD99810C8A5E0 /* SunlightProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4F9A44855CE00F1F53B11D2 /* SunlightProjection.swift */; };
 		80688935E79477888E479027 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC6EC3A243EF99B44EA90C96 /* APIClient.swift */; };
 		842C8A9809EADDFE0734C68E /* AIEnhanceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C8963758290257402EA141C /* AIEnhanceService.swift */; };
-		84B45DE6E587E42F1F53A87F /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9879022E628B6D2AA5C5703E /* AppSettings.swift */; };
 		84D6391557949402A0E41C2C /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 94C980B214AE29E5A0F7AFB6 /* SwiftUI.framework */; };
+		888BAC0DA3F85D85F61DE36F /* SolarPositionCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC360D318B07F0F15A8E984 /* SolarPositionCalculator.swift */; };
 		891B81536A4C79EFC478FD34 /* AIEnhanceResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79BDAD076684A04477E2049E /* AIEnhanceResponse.swift */; };
+		91999D275676FF1A1565C41E /* GeometryTypesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C521C2A0558C6752151805FA /* GeometryTypesTests.swift */; };
+		93DA43E163CE8A4A9D140021 /* RoomWorkflowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C61B8302C457F04E899341F /* RoomWorkflowTests.swift */; };
 		979E09A9E21AD63ED8B71188 /* FurnitureCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07340803E35ADE885ED9DAAC /* FurnitureCatalogTests.swift */; };
 		996C0CA148C854D1F6A8D033 /* FurnitureType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6425DD7101BF1D94467DACCC /* FurnitureType.swift */; };
 		9B099FD000E7930B4AFA67B1 /* CaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D2E85FED4EED110BF916130 /* CaptureService.swift */; };
+		9BD0306240551639970A0F7C /* SunlightControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B379454DE8A18324820C3DE /* SunlightControls.swift */; };
 		A1CFC9550B28CD75C91D6855 /* DependencyContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EEC5A9E97EC37F19ABE8E19 /* DependencyContainer.swift */; };
 		A28D2AC1AED27B1FE360AEDF /* ResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27999784F99C9770A7073231 /* ResultView.swift */; };
 		A95134E87B9E0338B42ADDF9 /* ScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAD6A2D4CBBF526FF361D775 /* ScanView.swift */; };
 		AF7C724B45CB81E1C18C117A /* PlacementViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4BE0B63E37414F3DE2B9A8 /* PlacementViewModel.swift */; };
+		B35D55F1E795CF335C4392B6 /* SunRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D459BA8F09CEC0D3BD4F5C4 /* SunRenderer.swift */; };
 		BD0860F363BB2E7BF67C6599 /* IntentsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4E26CE949439FD983D3D3F4A /* IntentsUI.framework */; };
+		BE7C26C6D621FCFB92D74BD1 /* GeoLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83EDDA976A391B8F269B3E13 /* GeoLocation.swift */; };
 		BFF86F3742CD37F4AC166765 /* CoreImage.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A41380EF49CA7E8E7874ECCE /* CoreImage.framework */; };
 		C61D002ED5DCC631D5E2395F /* ScanCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97AC1642DFB498247C0E8B14 /* ScanCoordinator.swift */; };
 		C6F3FE88B62D94798949E591 /* RealityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9BCB6997A90F0B5CC921C64D /* RealityKit.framework */; };
 		CC709708EDC894CBBC9683DE /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A41FDE1FF0CF34F01F0B9EC3 /* Foundation.framework */; };
 		DA7B73DE670F44AEB39C539D /* DecorateHelperApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B3E53974CEDA21F18A83870 /* DecorateHelperApp.swift */; };
+		DAA5162931201376B171243B /* NOAASolarPositionCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE712A0202DA842BDDAEF665 /* NOAASolarPositionCalculator.swift */; };
+		DB8E15560A32EF2667770BFA /* RoomSurfaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF258C72BCF1183598FBE635 /* RoomSurfaces.swift */; };
 		E245A7ACA4EF8CA8F47305E7 /* ARSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ACCEB1D4608344220910436 /* ARSessionManager.swift */; };
+		E48FFC9A1B67F1FF34742293 /* FloorCompassRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFECD0D9C2E4CFB1DA78744A /* FloorCompassRenderer.swift */; };
 		E52B4EA4735E05373AF881A1 /* DimensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC026D19589C8A4AA4FDCBC /* DimensionsTests.swift */; };
 		F9B3F2A7EB520488C2B90BCF /* ResultViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA5B26115F9A12F7009820A /* ResultViewModel.swift */; };
 		FF812662951AE2B8B760CEC5 /* IntentHandling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7894D4369FF1AEF55F0F63FA /* IntentHandling.swift */; };
@@ -68,11 +95,20 @@
 			remoteGlobalIDString = 8DF261622194D8325AA85754;
 			remoteInfo = decorateHelper;
 		};
+		492F9FED31B9EC0523D08D15 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8E51CF233F41CAF6A8D46126 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8DF261622194D8325AA85754;
+			remoteInfo = decorateHelper;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		07340803E35ADE885ED9DAAC /* FurnitureCatalogTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FurnitureCatalogTests.swift; sourceTree = "<group>"; };
 		084D66494A0140E8B44171EF /* FurnitureItem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FurnitureItem.swift; path = Business/Furniture/FurnitureItem.swift; sourceTree = "<group>"; };
+		0A8462DAA6405976A28FD91E /* SunVectorConverter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SunVectorConverter.swift; path = Business/Sunlight/Solar/SunVectorConverter.swift; sourceTree = "<group>"; };
+		0C61B8302C457F04E899341F /* RoomWorkflowTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RoomWorkflowTests.swift; sourceTree = "<group>"; };
 		1018F4227A8A818DEAB5F7C9 /* Dimensions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Dimensions.swift; path = Business/Furniture/Dimensions.swift; sourceTree = "<group>"; };
 		1238D6A9A4D489BD920A6505 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		174ABB9ED7968416EA7287D0 /* decorateHelper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = decorateHelper.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -81,41 +117,65 @@
 		284C636F8E887C721152A7C7 /* RoundedButton.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RoundedButton.swift; path = UI/Components/RoundedButton.swift; sourceTree = "<group>"; };
 		2C4631545772911D9F8CBD92 /* ARViewRepresentable.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ARViewRepresentable.swift; path = UI/Views/ARViewRepresentable.swift; sourceTree = "<group>"; };
 		2F082B6569B7368D1812AFED /* FurniturePanelViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FurniturePanelViewModel.swift; path = Business/ViewModels/FurniturePanelViewModel.swift; sourceTree = "<group>"; };
-		2F81315C1EB75E706FF424AC /* ScanViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ScanViewModel.swift; path = Business/ViewModels/ScanViewModel.swift; sourceTree = "<group>"; };
 		465399C7DCF0950BC5B1054B /* decorateHelperTests */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = file; name = decorateHelperTests; path = decorateHelperTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		482F36C750A6D2A9228628E7 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = "<group>"; };
 		4ACCEB1D4608344220910436 /* ARSessionManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ARSessionManager.swift; path = Business/AR/ARSessionManager.swift; sourceTree = "<group>"; };
 		4E26CE949439FD983D3D3F4A /* IntentsUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IntentsUI.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/IntentsUI.framework; sourceTree = "<group>"; };
 		4F8E8918AC7A1DF0BA45B3FC /* LaunchView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LaunchView.swift; path = UI/Views/LaunchView.swift; sourceTree = "<group>"; };
+		4FC360D318B07F0F15A8E984 /* SolarPositionCalculator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SolarPositionCalculator.swift; path = Business/Sunlight/Solar/SolarPositionCalculator.swift; sourceTree = "<group>"; };
+		5D2C85307EC18C3064913469 /* WindowRenderer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WindowRenderer.swift; path = UI/Sunlight/WindowRenderer.swift; sourceTree = "<group>"; };
 		5DECCF8C85DB5D524761A2F4 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/UIKit.framework; sourceTree = "<group>"; };
+		62019D006B267F54AFFFD497 /* FloorHighlightRenderer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FloorHighlightRenderer.swift; path = UI/Sunlight/FloorHighlightRenderer.swift; sourceTree = "<group>"; };
 		6425DD7101BF1D94467DACCC /* FurnitureType.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FurnitureType.swift; path = Business/Furniture/FurnitureType.swift; sourceTree = "<group>"; };
 		67993225B503B9E0487521FB /* PropertiesPanel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PropertiesPanel.swift; path = UI/Views/PropertiesPanel.swift; sourceTree = "<group>"; };
 		67F2AB561D75EA782779ECF4 /* AppRootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppRootView.swift; sourceTree = "<group>"; };
 		69B22CA5E46D54662AA87E2B /* FurnitureBottomPanel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FurnitureBottomPanel.swift; path = UI/Views/FurnitureBottomPanel.swift; sourceTree = "<group>"; };
+		6B379454DE8A18324820C3DE /* SunlightControls.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SunlightControls.swift; path = UI/Sunlight/SunlightControls.swift; sourceTree = "<group>"; };
 		6B3E53974CEDA21F18A83870 /* DecorateHelperApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DecorateHelperApp.swift; sourceTree = "<group>"; };
 		6BAFEAB6459D8AC30D9D77FC /* PlacedFurniture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PlacedFurniture.swift; path = Business/Furniture/PlacedFurniture.swift; sourceTree = "<group>"; };
 		6C90B9306398D7DED930F185 /* APIClientTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = APIClientTests.swift; sourceTree = "<group>"; };
 		727E9ED229797DC1E4571889 /* PhotoSaver.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PhotoSaver.swift; path = Business/Services/PhotoSaver.swift; sourceTree = "<group>"; };
+		75164A416E898E6B515258D7 /* SunlightProjectionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SunlightProjectionTests.swift; path = Sunlight/SunlightProjectionTests.swift; sourceTree = "<group>"; };
 		75E8BDA612CDA90705EF6560 /* DesignTokens.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DesignTokens.swift; path = UI/Design/DesignTokens.swift; sourceTree = "<group>"; };
 		7894D4369FF1AEF55F0F63FA /* IntentHandling.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = IntentHandling.swift; path = IntentsApp/IntentHandling.swift; sourceTree = "<group>"; };
+		78FBCAB27C9D2077DA704155 /* SolarPosition.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SolarPosition.swift; path = Business/Sunlight/Solar/SolarPosition.swift; sourceTree = "<group>"; };
 		79BDAD076684A04477E2049E /* AIEnhanceResponse.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AIEnhanceResponse.swift; path = Network/Models/AIEnhanceResponse.swift; sourceTree = "<group>"; };
 		7C8963758290257402EA141C /* AIEnhanceService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AIEnhanceService.swift; path = Business/Services/AIEnhanceService.swift; sourceTree = "<group>"; };
+		7D459BA8F09CEC0D3BD4F5C4 /* SunRenderer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SunRenderer.swift; path = UI/Sunlight/SunRenderer.swift; sourceTree = "<group>"; };
 		7E8280A3B7144C5DF2FD01A6 /* Combine.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Combine.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/Combine.framework; sourceTree = "<group>"; };
 		8065EABC119BB276DE98EC87 /* CapturePreviewIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CapturePreviewIntent.swift; sourceTree = "<group>"; };
+		83EDDA976A391B8F269B3E13 /* GeoLocation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GeoLocation.swift; path = Business/Sunlight/Domain/GeoLocation.swift; sourceTree = "<group>"; };
+		84D48D5BBEED996C67A50CB7 /* SunlightSample.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SunlightSample.swift; path = Business/Sunlight/SunlightSample.swift; sourceTree = "<group>"; };
 		88C6A46FCFDF683BA69C60D1 /* FurnitureStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FurnitureStore.swift; path = Business/AR/FurnitureStore.swift; sourceTree = "<group>"; };
 		8D2E85FED4EED110BF916130 /* CaptureService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CaptureService.swift; path = Business/Services/CaptureService.swift; sourceTree = "<group>"; };
 		948E4406B9A6D71C1ECA6077 /* AppError.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppError.swift; path = Business/AppError.swift; sourceTree = "<group>"; };
 		94C980B214AE29E5A0F7AFB6 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/SwiftUI.framework; sourceTree = "<group>"; };
 		97AC1642DFB498247C0E8B14 /* ScanCoordinator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ScanCoordinator.swift; path = Business/Coordination/ScanCoordinator.swift; sourceTree = "<group>"; };
-		9879022E628B6D2AA5C5703E /* AppSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppSettings.swift; path = Business/AppSettings.swift; sourceTree = "<group>"; };
 		9BCB6997A90F0B5CC921C64D /* RealityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = RealityKit.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/RealityKit.framework; sourceTree = "<group>"; };
 		9EEC5A9E97EC37F19ABE8E19 /* DependencyContainer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DependencyContainer.swift; sourceTree = "<group>"; };
 		A301AB443C39247E0FFD70E7 /* ARKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ARKit.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/ARKit.framework; sourceTree = "<group>"; };
 		A41380EF49CA7E8E7874ECCE /* CoreImage.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreImage.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/CoreImage.framework; sourceTree = "<group>"; };
 		A41FDE1FF0CF34F01F0B9EC3 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		A9801E54153DFF458EBDE112 /* ComputeSunlightUseCase.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ComputeSunlightUseCase.swift; path = Business/Sunlight/ComputeSunlightUseCase.swift; sourceTree = "<group>"; };
+		AF258C72BCF1183598FBE635 /* RoomSurfaces.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RoomSurfaces.swift; path = Business/AR/RoomSurfaces.swift; sourceTree = "<group>"; };
+		AFECD0D9C2E4CFB1DA78744A /* FloorCompassRenderer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FloorCompassRenderer.swift; path = UI/Sunlight/FloorCompassRenderer.swift; sourceTree = "<group>"; };
+		B257ADE5ADBDB7F13AA3DAAB /* RoomLocation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RoomLocation.swift; path = Business/Sunlight/RoomLocation.swift; sourceTree = "<group>"; };
+		B490FBCAC7F002BC3489F431 /* WindowPolygon.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WindowPolygon.swift; path = Business/Sunlight/Domain/WindowPolygon.swift; sourceTree = "<group>"; };
+		B4F9A44855CE00F1F53B11D2 /* SunlightProjection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SunlightProjection.swift; path = Business/Sunlight/Geometry/SunlightProjection.swift; sourceTree = "<group>"; };
+		BE5FF9456CBCFC406EDCDEF6 /* SunlightDemoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SunlightDemoView.swift; path = UI/Sunlight/SunlightDemoView.swift; sourceTree = "<group>"; };
 		BE9DBD1F7B4B2C156AF28C70 /* Intents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Intents.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/Intents.framework; sourceTree = "<group>"; };
+		C39DA0799030FFDE0E2EDD88 /* SunRayRenderer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SunRayRenderer.swift; path = UI/Sunlight/SunRayRenderer.swift; sourceTree = "<group>"; };
+		C521C2A0558C6752151805FA /* GeometryTypesTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GeometryTypesTests.swift; path = Sunlight/GeometryTypesTests.swift; sourceTree = "<group>"; };
+		CE20AE0A5717E622A2F798D8 /* SunlightScene.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SunlightScene.swift; path = UI/Sunlight/SunlightScene.swift; sourceTree = "<group>"; };
+		CE712A0202DA842BDDAEF665 /* NOAASolarPositionCalculator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NOAASolarPositionCalculator.swift; path = Business/Sunlight/Solar/NOAASolarPositionCalculator.swift; sourceTree = "<group>"; };
+		CF7E57C2F8E88EB41240F527 /* SolarQuery.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SolarQuery.swift; path = Business/Sunlight/Domain/SolarQuery.swift; sourceTree = "<group>"; };
 		DC4C182F45410CCAE1A64A78 /* GlassCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GlassCard.swift; path = UI/Components/GlassCard.swift; sourceTree = "<group>"; };
 		DCC026D19589C8A4AA4FDCBC /* DimensionsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DimensionsTests.swift; sourceTree = "<group>"; };
+		DD6184C3F31920AD2C44B328 /* ShowSunlightIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShowSunlightIntent.swift; sourceTree = "<group>"; };
+		DDF83EADFCFB15CFF39631B3 /* SunlightResult.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SunlightResult.swift; path = Business/Sunlight/Domain/SunlightResult.swift; sourceTree = "<group>"; };
+		E1F8746E8A37E74B07760C65 /* SunlightStudy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SunlightStudy.swift; path = Business/Sunlight/SunlightStudy.swift; sourceTree = "<group>"; };
+		EC9DD631CAE52D0FF305D789 /* NOAASolarPositionCalculatorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NOAASolarPositionCalculatorTests.swift; path = Sunlight/NOAASolarPositionCalculatorTests.swift; sourceTree = "<group>"; };
+		EE6C015C7748328A08152C84 /* GeometryTypes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GeometryTypes.swift; path = Business/Sunlight/Geometry/GeometryTypes.swift; sourceTree = "<group>"; };
 		F22816A5EF4753D96BC9FC6C /* FurnitureCatalog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FurnitureCatalog.swift; path = Business/Furniture/FurnitureCatalog.swift; sourceTree = "<group>"; };
 		F4598C37A7B761856528F943 /* Photos.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Photos.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/Photos.framework; sourceTree = "<group>"; };
 		F5EAA92945B0BF74FA3C5CF8 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = "<group>"; };
@@ -123,6 +183,7 @@
 		FC6EC3A243EF99B44EA90C96 /* APIClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = APIClient.swift; path = Network/APIClient.swift; sourceTree = "<group>"; };
 		FDA5B26115F9A12F7009820A /* ResultViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ResultViewModel.swift; path = Business/ViewModels/ResultViewModel.swift; sourceTree = "<group>"; };
 		FE4BE0B63E37414F3DE2B9A8 /* PlacementViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PlacementViewModel.swift; path = Business/ViewModels/PlacementViewModel.swift; sourceTree = "<group>"; };
+		FE690BC2F8C799D3FFF0D686 /* decorateHelperUITests */ = {isa = PBXFileReference; includeInIndex = 0; path = decorateHelperUITests; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -161,6 +222,7 @@
 			children = (
 				174ABB9ED7968416EA7287D0 /* decorateHelper.app */,
 				465399C7DCF0950BC5B1054B /* decorateHelperTests */,
+				FE690BC2F8C799D3FFF0D686 /* decorateHelperUITests */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -173,7 +235,7 @@
 			name = iOS;
 			sourceTree = "<group>";
 		};
-		3A1367506BB65B76A72D058A /* Sources/App/Resources */ = {
+		3A1367506BB65B76A72D058A /* Resources */ = {
 			isa = PBXGroup;
 			children = (
 				1238D6A9A4D489BD920A6505 /* Assets.xcassets */,
@@ -181,14 +243,13 @@
 			path = Sources/App/Resources;
 			sourceTree = "<group>";
 		};
-		527FAFB70D0C4B1D51E25C1F /* Sources/App */ = {
+		527FAFB70D0C4B1D51E25C1F /* App */ = {
 			isa = PBXGroup;
 			children = (
 				67F2AB561D75EA782779ECF4 /* AppRootView.swift */,
 				4ACCEB1D4608344220910436 /* ARSessionManager.swift */,
 				88C6A46FCFDF683BA69C60D1 /* FurnitureStore.swift */,
 				948E4406B9A6D71C1ECA6077 /* AppError.swift */,
-				9879022E628B6D2AA5C5703E /* AppSettings.swift */,
 				97AC1642DFB498247C0E8B14 /* ScanCoordinator.swift */,
 				1018F4227A8A818DEAB5F7C9 /* Dimensions.swift */,
 				F22816A5EF4753D96BC9FC6C /* FurnitureCatalog.swift */,
@@ -201,7 +262,6 @@
 				2F082B6569B7368D1812AFED /* FurniturePanelViewModel.swift */,
 				FE4BE0B63E37414F3DE2B9A8 /* PlacementViewModel.swift */,
 				FDA5B26115F9A12F7009820A /* ResultViewModel.swift */,
-				2F81315C1EB75E706FF424AC /* ScanViewModel.swift */,
 				6B3E53974CEDA21F18A83870 /* DecorateHelperApp.swift */,
 				9EEC5A9E97EC37F19ABE8E19 /* DependencyContainer.swift */,
 				7894D4369FF1AEF55F0F63FA /* IntentHandling.swift */,
@@ -216,6 +276,29 @@
 				67993225B503B9E0487521FB /* PropertiesPanel.swift */,
 				27999784F99C9770A7073231 /* ResultView.swift */,
 				FAD6A2D4CBBF526FF361D775 /* ScanView.swift */,
+				AF258C72BCF1183598FBE635 /* RoomSurfaces.swift */,
+				A9801E54153DFF458EBDE112 /* ComputeSunlightUseCase.swift */,
+				83EDDA976A391B8F269B3E13 /* GeoLocation.swift */,
+				CF7E57C2F8E88EB41240F527 /* SolarQuery.swift */,
+				DDF83EADFCFB15CFF39631B3 /* SunlightResult.swift */,
+				B490FBCAC7F002BC3489F431 /* WindowPolygon.swift */,
+				EE6C015C7748328A08152C84 /* GeometryTypes.swift */,
+				B4F9A44855CE00F1F53B11D2 /* SunlightProjection.swift */,
+				B257ADE5ADBDB7F13AA3DAAB /* RoomLocation.swift */,
+				CE712A0202DA842BDDAEF665 /* NOAASolarPositionCalculator.swift */,
+				78FBCAB27C9D2077DA704155 /* SolarPosition.swift */,
+				4FC360D318B07F0F15A8E984 /* SolarPositionCalculator.swift */,
+				0A8462DAA6405976A28FD91E /* SunVectorConverter.swift */,
+				84D48D5BBEED996C67A50CB7 /* SunlightSample.swift */,
+				E1F8746E8A37E74B07760C65 /* SunlightStudy.swift */,
+				AFECD0D9C2E4CFB1DA78744A /* FloorCompassRenderer.swift */,
+				62019D006B267F54AFFFD497 /* FloorHighlightRenderer.swift */,
+				C39DA0799030FFDE0E2EDD88 /* SunRayRenderer.swift */,
+				7D459BA8F09CEC0D3BD4F5C4 /* SunRenderer.swift */,
+				6B379454DE8A18324820C3DE /* SunlightControls.swift */,
+				BE5FF9456CBCFC406EDCDEF6 /* SunlightDemoView.swift */,
+				CE20AE0A5717E622A2F798D8 /* SunlightScene.swift */,
+				5D2C85307EC18C3064913469 /* WindowRenderer.swift */,
 			);
 			path = Sources/App;
 			sourceTree = "<group>";
@@ -239,11 +322,12 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		CD3431D8CBD7E8565D16C7CB /* Sources/Shared */ = {
+		CD3431D8CBD7E8565D16C7CB /* Shared */ = {
 			isa = PBXGroup;
 			children = (
 				8065EABC119BB276DE98EC87 /* CapturePreviewIntent.swift */,
 				22342B18E1CF9FD1931C18F2 /* PlaceFurnitureIntent.swift */,
+				DD6184C3F31920AD2C44B328 /* ShowSunlightIntent.swift */,
 			);
 			path = Sources/Shared;
 			sourceTree = "<group>";
@@ -261,6 +345,9 @@
 				6C90B9306398D7DED930F185 /* APIClientTests.swift */,
 				DCC026D19589C8A4AA4FDCBC /* DimensionsTests.swift */,
 				07340803E35ADE885ED9DAAC /* FurnitureCatalogTests.swift */,
+				C521C2A0558C6752151805FA /* GeometryTypesTests.swift */,
+				EC9DD631CAE52D0FF305D789 /* NOAASolarPositionCalculatorTests.swift */,
+				75164A416E898E6B515258D7 /* SunlightProjectionTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -270,10 +357,10 @@
 			children = (
 				10C0C63ED99F08360A82672C /* Products */,
 				7BD2CAC715CB1E946E7CADE2 /* Frameworks */,
-				527FAFB70D0C4B1D51E25C1F /* Sources/App */,
-				CD3431D8CBD7E8565D16C7CB /* Sources/Shared */,
+				527FAFB70D0C4B1D51E25C1F /* App */,
+				CD3431D8CBD7E8565D16C7CB /* Shared */,
 				DE77D812AB91E55E43309FED /* Tests */,
-				3A1367506BB65B76A72D058A /* Sources/App/Resources */,
+				3A1367506BB65B76A72D058A /* Resources */,
 				D4C25354D54756AA4071ECED /* Config */,
 			);
 			sourceTree = "<group>";
@@ -380,7 +467,6 @@
 				E245A7ACA4EF8CA8F47305E7 /* ARSessionManager.swift in Sources */,
 				5FA41D9D91874CEE9AD8B3C1 /* FurnitureStore.swift in Sources */,
 				4064C30ACB87B648E7193DB4 /* AppError.swift in Sources */,
-				84B45DE6E587E42F1F53A87F /* AppSettings.swift in Sources */,
 				C61D002ED5DCC631D5E2395F /* ScanCoordinator.swift in Sources */,
 				2DB5319A4C0812C4879D4279 /* Dimensions.swift in Sources */,
 				51088AC1BCD5EA31CC393386 /* FurnitureCatalog.swift in Sources */,
@@ -393,7 +479,6 @@
 				7ADD8598C2DC19DBE02F64C4 /* FurniturePanelViewModel.swift in Sources */,
 				AF7C724B45CB81E1C18C117A /* PlacementViewModel.swift in Sources */,
 				F9B3F2A7EB520488C2B90BCF /* ResultViewModel.swift in Sources */,
-				29E1B63AA508150005CBAE68 /* ScanViewModel.swift in Sources */,
 				DA7B73DE670F44AEB39C539D /* DecorateHelperApp.swift in Sources */,
 				A1CFC9550B28CD75C91D6855 /* DependencyContainer.swift in Sources */,
 				FF812662951AE2B8B760CEC5 /* IntentHandling.swift in Sources */,
@@ -410,6 +495,30 @@
 				A95134E87B9E0338B42ADDF9 /* ScanView.swift in Sources */,
 				0034F2DE9F257F8FEFB590CF /* CapturePreviewIntent.swift in Sources */,
 				5AA005D54E18D92F0E4915ED /* PlaceFurnitureIntent.swift in Sources */,
+				DB8E15560A32EF2667770BFA /* RoomSurfaces.swift in Sources */,
+				71E3A1BAF9F97C585D59856A /* ComputeSunlightUseCase.swift in Sources */,
+				BE7C26C6D621FCFB92D74BD1 /* GeoLocation.swift in Sources */,
+				035E657B81C5EB5E4A0884B4 /* SolarQuery.swift in Sources */,
+				17A2A19871679F84F640CCA1 /* SunlightResult.swift in Sources */,
+				21E6ACA086B5713099253FDB /* WindowPolygon.swift in Sources */,
+				4AB695A3AE18470067BCDCC2 /* GeometryTypes.swift in Sources */,
+				7EBBB94CCB1AD99810C8A5E0 /* SunlightProjection.swift in Sources */,
+				4BA3F73BC9D7F7BD8BC3085D /* RoomLocation.swift in Sources */,
+				DAA5162931201376B171243B /* NOAASolarPositionCalculator.swift in Sources */,
+				093B0EAC0FCEE56218619BBF /* SolarPosition.swift in Sources */,
+				888BAC0DA3F85D85F61DE36F /* SolarPositionCalculator.swift in Sources */,
+				2ABC18D48BA9299F80F03A22 /* SunVectorConverter.swift in Sources */,
+				6AE31AE34AE74E2DF660BF89 /* SunlightSample.swift in Sources */,
+				7973F12596BEB2F98B8EDF12 /* SunlightStudy.swift in Sources */,
+				E48FFC9A1B67F1FF34742293 /* FloorCompassRenderer.swift in Sources */,
+				5154251F7E83575867316344 /* FloorHighlightRenderer.swift in Sources */,
+				501D3406CF24D78BB01C4AB4 /* SunRayRenderer.swift in Sources */,
+				B35D55F1E795CF335C4392B6 /* SunRenderer.swift in Sources */,
+				9BD0306240551639970A0F7C /* SunlightControls.swift in Sources */,
+				2557824C64288E40E075AE9E /* SunlightDemoView.swift in Sources */,
+				17F7B673042859833E83B2E6 /* SunlightScene.swift in Sources */,
+				459E94B5B560884AE965FAB8 /* WindowRenderer.swift in Sources */,
+				77C5B25CFC752760BBDD9744 /* ShowSunlightIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -420,6 +529,9 @@
 				58BC4178A25A7944AB9DB516 /* APIClientTests.swift in Sources */,
 				E52B4EA4735E05373AF881A1 /* DimensionsTests.swift in Sources */,
 				979E09A9E21AD63ED8B71188 /* FurnitureCatalogTests.swift in Sources */,
+				91999D275676FF1A1565C41E /* GeometryTypesTests.swift in Sources */,
+				2130BAACF07B16E7DE267475 /* NOAASolarPositionCalculatorTests.swift in Sources */,
+				0BD6E227BECEBA30D620321E /* SunlightProjectionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -453,6 +565,20 @@
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/decorateHelper.app/decorateHelper";
+			};
+			name = Debug;
+		};
+		12CE890BB6526B7C01C2DA35 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nevermoos.decoratehelper.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = decorateHelper;
 			};
 			name = Debug;
 		};
@@ -585,6 +711,21 @@
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
+		};
+		C4C0F7485A46FEB76511E979 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nevermoos.decoratehelper.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = decorateHelper;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
 		};
 		C91C73EDADF8E29FB2582C11 /* Release */ = {
 			isa = XCBuildConfiguration;
