@@ -62,6 +62,7 @@
 		891B81536A4C79EFC478FD34 /* AIEnhanceResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79BDAD076684A04477E2049E /* AIEnhanceResponse.swift */; };
 		91999D275676FF1A1565C41E /* GeometryTypesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C521C2A0558C6752151805FA /* GeometryTypesTests.swift */; };
 		93DA43E163CE8A4A9D140021 /* RoomWorkflowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C61B8302C457F04E899341F /* RoomWorkflowTests.swift */; };
+		973B2EDB0B71D2D4FCC63672 /* RoomIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A319AAFA8E5E7F19C8FB7A68 /* RoomIntegrationTests.swift */; };
 		979E09A9E21AD63ED8B71188 /* FurnitureCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07340803E35ADE885ED9DAAC /* FurnitureCatalogTests.swift */; };
 		996C0CA148C854D1F6A8D033 /* FurnitureType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6425DD7101BF1D94467DACCC /* FurnitureType.swift */; };
 		9B099FD000E7930B4AFA67B1 /* CaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D2E85FED4EED110BF916130 /* CaptureService.swift */; };
@@ -154,6 +155,7 @@
 		9BCB6997A90F0B5CC921C64D /* RealityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = RealityKit.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/RealityKit.framework; sourceTree = "<group>"; };
 		9EEC5A9E97EC37F19ABE8E19 /* DependencyContainer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DependencyContainer.swift; sourceTree = "<group>"; };
 		A301AB443C39247E0FFD70E7 /* ARKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ARKit.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/ARKit.framework; sourceTree = "<group>"; };
+		A319AAFA8E5E7F19C8FB7A68 /* RoomIntegrationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RoomIntegrationTests.swift; path = Sunlight/RoomIntegrationTests.swift; sourceTree = "<group>"; };
 		A41380EF49CA7E8E7874ECCE /* CoreImage.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreImage.framework; path = ../../../../../Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/CoreImage.framework; sourceTree = "<group>"; };
 		A41FDE1FF0CF34F01F0B9EC3 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		A9801E54153DFF458EBDE112 /* ComputeSunlightUseCase.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ComputeSunlightUseCase.swift; path = Business/Sunlight/ComputeSunlightUseCase.swift; sourceTree = "<group>"; };
@@ -348,6 +350,7 @@
 				C521C2A0558C6752151805FA /* GeometryTypesTests.swift */,
 				EC9DD631CAE52D0FF305D789 /* NOAASolarPositionCalculatorTests.swift */,
 				75164A416E898E6B515258D7 /* SunlightProjectionTests.swift */,
+				A319AAFA8E5E7F19C8FB7A68 /* RoomIntegrationTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -532,6 +535,7 @@
 				91999D275676FF1A1565C41E /* GeometryTypesTests.swift in Sources */,
 				2130BAACF07B16E7DE267475 /* NOAASolarPositionCalculatorTests.swift in Sources */,
 				0BD6E227BECEBA30D620321E /* SunlightProjectionTests.swift in Sources */,
+				973B2EDB0B71D2D4FCC63672 /* RoomIntegrationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
