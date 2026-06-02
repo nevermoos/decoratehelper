@@ -189,6 +189,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		B68F08A3C5C840C2DE9C75DA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6DDF675E372F8EC70EE76E9C /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BE5503AFC6BBA61A1352512C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -305,6 +313,15 @@
 			path = Sources/App;
 			sourceTree = "<group>";
 		};
+		7729C8CE1883B4C4CAFCECC3 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				0C61B8302C457F04E899341F /* RoomWorkflowTests.swift */,
+			);
+			name = UITests;
+			path = UITests;
+			sourceTree = "<group>";
+		};
 		7BD2CAC715CB1E946E7CADE2 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -365,12 +382,31 @@
 				DE77D812AB91E55E43309FED /* Tests */,
 				3A1367506BB65B76A72D058A /* Resources */,
 				D4C25354D54756AA4071ECED /* Config */,
+				7729C8CE1883B4C4CAFCECC3 /* UITests */,
 			);
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		3EADEAD142AFFD86B1327C96 /* decorateHelperUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5FD21AD8D923234AD686E692 /* Build configuration list for PBXNativeTarget "decorateHelperUITests" */;
+			buildPhases = (
+				C26590D59E2316ECA5BE3F46 /* Sources */,
+				B68F08A3C5C840C2DE9C75DA /* Frameworks */,
+				D487CDB73FB7B2F36801F6AC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				64165C114F090ABCC3695F0C /* PBXTargetDependency */,
+			);
+			name = decorateHelperUITests;
+			productName = decorateHelperUITests;
+			productReference = FE690BC2F8C799D3FFF0D686 /* decorateHelperUITests */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		8A2D305170FB6CF7554749CE /* decorateHelperTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 38D5F766DC35A14069F60985 /* Build configuration list for PBXNativeTarget "decorateHelperTests" */;
@@ -415,6 +451,9 @@
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					3EADEAD142AFFD86B1327C96 = {
+						TestTargetID = 8DF261622194D8325AA85754;
+					};
 					8A2D305170FB6CF7554749CE = {
 						ProvisioningStyle = Automatic;
 					};
@@ -439,6 +478,7 @@
 			targets = (
 				8DF261622194D8325AA85754 /* decorateHelper */,
 				8A2D305170FB6CF7554749CE /* decorateHelperTests */,
+				3EADEAD142AFFD86B1327C96 /* decorateHelperUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -456,6 +496,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				71F8378EC359438288480113 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D487CDB73FB7B2F36801F6AC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -539,6 +586,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C26590D59E2316ECA5BE3F46 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				93DA43E163CE8A4A9D140021 /* RoomWorkflowTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -547,6 +602,12 @@
 			name = decorateHelper;
 			target = 8DF261622194D8325AA85754 /* decorateHelper */;
 			targetProxy = 324BB8A0487EB3DBFF6AFFFF /* PBXContainerItemProxy */;
+		};
+		64165C114F090ABCC3695F0C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = decorateHelper;
+			target = 8DF261622194D8325AA85754 /* decorateHelper */;
+			targetProxy = 492F9FED31B9EC0523D08D15 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -801,6 +862,15 @@
 			buildConfigurations = (
 				49F0C9D2FA05EE69AD833686 /* Release */,
 				094B9B0CB50FCF4CA95BB89D /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5FD21AD8D923234AD686E692 /* Build configuration list for PBXNativeTarget "decorateHelperUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C4C0F7485A46FEB76511E979 /* Release */,
+				12CE890BB6526B7C01C2DA35 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

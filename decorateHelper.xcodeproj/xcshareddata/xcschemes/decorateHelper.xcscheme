@@ -52,6 +52,16 @@
                ReferencedContainer = "container:decorateHelper.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "3EADEAD142AFFD86B1327C96"
+               BuildableName = "decorateHelperUITests"
+               BlueprintName = "decorateHelperUITests"
+               ReferencedContainer = "container:decorateHelper.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

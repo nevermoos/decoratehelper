@@ -28,6 +28,7 @@ PROJECT_PATH = File.join(ROOT, "#{PROJECT_NAME}.xcodeproj")
 APP_SOURCES   = File.join(ROOT, 'Sources/App')
 SHARED_SOURCES  = File.join(ROOT, 'Sources/Shared')
 TESTS_SOURCES   = File.join(ROOT, 'Tests')
+UI_TESTS_SOURCES = File.join(ROOT, 'UITests')
 RESOURCES_DIR = File.join(ROOT, 'Sources/App/Resources')
 CONFIG_DIR    = File.join(ROOT, 'Config')
 
@@ -61,6 +62,7 @@ main = project.main_group
 app_group     = main.new_group('Sources/App', 'Sources/App')
 shared_group  = main.new_group('Sources/Shared', 'Sources/Shared')
 test_group    = main.new_group('Tests', 'Tests')
+ui_test_group = main.new_group('UITests', 'UITests')
 res_group     = main.new_group('Sources/App/Resources', 'Sources/App/Resources')
 config_group  = main.new_group('Config', 'Config')
 
@@ -72,6 +74,8 @@ test_target = project.new_target(:unit_test, "#{PROJECT_NAME}Tests", :ios, '17.0
 # xcodeproj 1.25.1 对 :unit_test 不会自动写入 productTypeIdentifier，
 # 会导致 "Required key 'productTypeIdentifier' is missing" PIF 加载失败。
 test_target.product_type = 'com.apple.product-type.bundle.unit-test'
+ui_test_target = project.new_target(:ui_test, "#{PROJECT_NAME}UITests", :ios, '17.0')
+ui_test_target.product_type = 'com.apple.product-type.bundle.ui-testing'
 
 # ---------------------------------------------------------------------------
 # Swift 源文件收集
@@ -103,6 +107,10 @@ test_swift.each do |path|
   test_target.source_build_phase.add_file_reference(ref)
 end
 
+collect_swift(UI_TESTS_SOURCES).each do |path|
+  ui_test_target.source_build_phase.add_file_reference(ui_test_group.new_file(path))
+end
+
 # ---------------------------------------------------------------------------
 # 资源：Assets.xcassets（App target, resources 阶段）
 # ---------------------------------------------------------------------------
@@ -131,18 +139,12 @@ end
 APP_FRAMEWORKS = %w[
   SwiftUI.framework RealityKit.framework ARKit.framework AppIntents.framework
   UniformTypeIdentifiers.framework Combine.framework
-  Photos.framework UIKit.framework Foundation.framework CoreImage.framework
+  Photos.framework UIKit.framework Foundation.framework CoreImage.framework CoreLocation.framework
 ].freeze
 
 def link_frameworks(project, target, names)
   names.each do |name|
-    # 系统框架位于 SDK 内，使用绝对路径以便 Xcode 解析
-    path = "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Library/Frameworks/#{name}"
-    unless File.exist?(path)
-      # 退回让 Xcode 自行在 SDK 中查找（仅登记链接项）
-      path = "System/Library/Frameworks/#{name}"
-    end
-    ref = project.frameworks_group.new_file(path)
+    ref = project.frameworks_group.new_file("System/Library/Frameworks/#{name}", 'SDKROOT')
     target.frameworks_build_phase.add_file_reference(ref)
   end
 end
@@ -151,6 +153,18 @@ link_frameworks(project, app_target, APP_FRAMEWORKS)
 
 # 单元测试 target 依赖主 App，并通过 TEST_HOST 访问其内部符号。
 test_target.add_dependency(app_target)
+ui_test_target.add_dependency(app_target)
+project.root_object.attributes['TargetAttributes'] ||= {}
+project.root_object.attributes['TargetAttributes'][ui_test_target.uuid] = { 'TestTargetID' => app_target.uuid }
+ui_test_target.build_configurations.each do |cfg|
+  cfg.build_settings.merge!(
+    'SWIFT_VERSION' => '6.0',
+    'TARGETED_DEVICE_FAMILY' => '1,2',
+    'GENERATE_INFOPLIST_FILE' => 'YES',
+    'PRODUCT_BUNDLE_IDENTIFIER' => "#{APP_BUNDLE_ID}.uitests",
+    'TEST_TARGET_NAME' => PROJECT_NAME
+  )
+end
 
 # ---------------------------------------------------------------------------
 # Build Settings
@@ -200,119 +214,8 @@ project.save
 
 # ---------------------------------------------------------------------------
 # 共享 Scheme（含 Test action，使 xcodebuild test 与 Xcode 内运行测试可用）。
-# 直接写出 xcscheme XML，避免 xcodeproj 的 scheme 子模块在本环境的 gem 加载问题。
-# ---------------------------------------------------------------------------
-scheme_dir = File.join(PROJECT_PATH, 'xcshareddata', 'xcschemes')
-FileUtils.mkdir_p(scheme_dir)
-scheme_path = File.join(scheme_dir, "#{PROJECT_NAME}.xcscheme")
-scheme_xml = <<~SCHEME
-  <?xml version="1.0" encoding="UTF-8"?>
-  <Scheme
-     LastUpgradeVersion = "1620"
-     version = "1.7">
-     <BuildAction
-        parallelizeBuildables = "YES"
-        buildImplicitDependencies = "YES">
-        <BuildActionEntries>
-           <BuildActionEntry
-              buildForTesting = "YES"
-              buildForRunning = "YES"
-              buildForProfiling = "YES"
-              buildForArchiving = "YES"
-              buildForAnalyzing = "YES">
-              <BuildableReference
-                 BuildableIdentifier = "primary"
-                 BlueprintIdentifier = "#{PROJECT_NAME}"
-                 BuildableName = "#{PROJECT_NAME}.app"
-                 BlueprintName = "#{PROJECT_NAME}"
-                 ReferencedContainer = "container:#{PROJECT_NAME}.xcodeproj">
-              </BuildableReference>
-           </BuildActionEntry>
-           <BuildActionEntry
-              buildForTesting = "YES"
-              buildForRunning = "NO"
-              buildForProfiling = "NO"
-              buildForArchiving = "NO"
-              buildForAnalyzing = "NO">
-              <BuildableReference
-                 BuildableIdentifier = "primary"
-                 BlueprintIdentifier = "#{PROJECT_NAME}Tests"
-                 BuildableName = "#{PROJECT_NAME}Tests.xctest"
-                 BlueprintName = "#{PROJECT_NAME}Tests"
-                 ReferencedContainer = "container:#{PROJECT_NAME}.xcodeproj">
-              </BuildableReference>
-           </BuildActionEntry>
-        </BuildActionEntries>
-     </BuildAction>
-     <TestAction
-        buildConfiguration = "Debug"
-        selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
-        selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-        shouldUseLaunchSchemeArgsEnv = "YES">
-        <Testables>
-           <TestableReference
-              skipped = "NO">
-              <BuildableReference
-                 BuildableIdentifier = "primary"
-                 BlueprintIdentifier = "#{PROJECT_NAME}Tests"
-                 BuildableName = "#{PROJECT_NAME}Tests.xctest"
-                 BlueprintName = "#{PROJECT_NAME}Tests"
-                 ReferencedContainer = "container:#{PROJECT_NAME}.xcodeproj">
-              </BuildableReference>
-           </TestableReference>
-        </Testables>
-     </TestAction>
-     <LaunchAction
-        buildConfiguration = "Debug"
-        selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
-        selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-        launchStyle = "0"
-        useCustomWorkingDirectory = "NO"
-        ignoresPersistentStateOnLaunch = "NO"
-        debugDocumentVersioning = "YES"
-        debugServiceExtension = "internal"
-        allowLocationSimulation = "YES">
-        <BuildableProductRunnable
-           runnableDebuggingMode = "0">
-           <BuildableReference
-                 BuildableIdentifier = "primary"
-                 BlueprintIdentifier = "#{PROJECT_NAME}"
-                 BuildableName = "#{PROJECT_NAME}.app"
-                 BlueprintName = "#{PROJECT_NAME}"
-                 ReferencedContainer = "container:#{PROJECT_NAME}.xcodeproj">
-              </BuildableReference>
-        </BuildableProductRunnable>
-     </LaunchAction>
-     <ProfileAction
-        buildConfiguration = "Release"
-        shouldUseLaunchSchemeArgsEnv = "YES"
-        savedToolIdentifier = ""
-        useCustomWorkingDirectory = "NO"
-        debugDocumentVersioning = "YES">
-        <BuildableProductRunnable
-           runnableDebuggingMode = "0">
-           <BuildableReference
-                 BuildableIdentifier = "primary"
-                 BlueprintIdentifier = "#{PROJECT_NAME}"
-                 BuildableName = "#{PROJECT_NAME}.app"
-                 BlueprintName = "#{PROJECT_NAME}"
-                 ReferencedContainer = "container:#{PROJECT_NAME}.xcodeproj">
-              </BuildableReference>
-        </BuildableProductRunnable>
-     </ProfileAction>
-     <AnalyzeAction
-        buildConfiguration = "Debug">
-     </AnalyzeAction>
-     <ArchiveAction
-        buildConfiguration = "Release"
-        revealArchiveInOrganizer = "YES">
-     </ArchiveAction>
-  </Scheme>
-SCHEME
-File.write(scheme_path, scheme_xml)
-puts "[generate_xcodeproj] 已生成共享 Scheme: #{PROJECT_NAME}.xcscheme"
-
+scheme = Xcodeproj::XCScheme.new
+scheme.configure_with_targets(app_target, test_target, launch_target: true)
+scheme.add_test_target(ui_test_target)
+scheme.save_as(PROJECT_PATH, PROJECT_NAME, true)
 puts "[generate_xcodeproj] 已生成 #{PROJECT_PATH}"
-puts "  App 源文件: #{app_swift.size} 个"
-puts "  Shared 源文件: #{shared_swift.size} 个（编入主 App）"
-puts "  intentdefinition 编译: #{intentdef_ref ? '是' : '否(缺失)'}"
