@@ -1,60 +1,39 @@
-# DecorateHelper（装修助手）
+# DecorateHelper · 装修助手
 
-一款 iOS 增强现实（AR）装修预览 App：打开摄像头扫描房间，把 **12 种真实比例**的虚拟家具摆进你的真实空间，借助半透明地面与自动阴影判断尺寸和位置是否合适，拍摄当前 AR 布局，在设备上调色并保存到相册。一句话：**把家具店搬进你的客厅，先试摆、再下单。**
+在同一个 AR 房间里看窗户日照、试摆真实比例家具，再拍一张布局预览。原 Sunlight Calculator 的太阳位置计算、四角标定、真北对齐和 AR 光斑合并到了装修助手。两个工具共用相机、地面坐标和当前房间状态。
 
-> 支持 iPhone 与 iPad，需 iOS 17 及以上；建议带 LiDAR 的机型以提升识别稳定性。
+<img src="images/room-studio.png" alt="装修助手首页，提供房间与日照扫描、家具摆放和日照示例" width="270"> <img src="images/sunlight-demo.png" alt="深圳南向窗的示例光斑、方位、高度、投影面积与日期时间滑杆" width="270">
 
----
+以上是 iPhone 18 Pro 模拟器中的实际界面。日照示例可直接运行，实景扫描需要支持 ARKit 的 iPhone 或 iPad。
 
-## 📱 界面一览
+## 使用流程
 
-**AR 摆件** —— 把真实比例家具放进你的房间，旋转 / 缩放 / 拖拽，自动接触阴影标定落点：
+1. **扫描房间与日照**。允许相机和定位，缓慢环视，等地板和窗户所在的墙被识别。LiDAR 设备可从带分类的网格提取地面，其余设备使用平面检测。
+2. **标定窗户**。从房间内，沿同一面墙上的窗框边缘依次点选四角。可撤销、重画或确认。地面罗盘标出南北。
+3. **查看日照**。调年份、日期和当地时间，查看太阳高度、方位、光束和地面投影面积。切换到「家具」后，仍可查看同一房间的光斑，试摆、拖动、旋转或缩放家具。
+4. **拍摄预览**。截图保留家具与光斑，并隐藏选框、罗盘和扫描辅助面。可比较原图与本地调色，或保存到相册。
+5. **下一个房间**。确认后清除当前房间的家具、窗角和 AR 锚点。也可以只清除家具，保留窗户标定。
 
-![AR 摆件](images/screen-1-ar.svg)
+首页的「直接摆家具」不需要定位。若已在未对齐真北的房间摆放家具，再开启日照时会先询问是否重新扫描。建议先开启「扫描房间与日照」，再开始布局。系统快捷指令可以选择家具、打开拍照预览，也可以用年积日、小时、分钟和可选窗名打开日照。
 
-**预览界面设计稿** —— 展示拍照、查看与保存家具布局的设计思路。
+## 工程设计
 
-![拍照预览设计稿](images/screen-2-result.svg)
+- **一个 AR 世界，两种工具。** [ARSessionManager](Sources/App/Business/AR/ARSessionManager.swift) 管理追踪、平面和锚点，[ScanCoordinator](Sources/App/Business/Coordination/ScanCoordinator.swift) 负责模式切换与跨页状态。家具变换由 [FurnitureStore](Sources/App/Business/AR/FurnitureStore.swift) 持有，RealityKit 从该状态渲染。
+- **太阳位置、窗口和投影可独立测试。** [日照计算](Sources/App/Business/Sunlight/ComputeSunlightUseCase.swift) 将当地日期时间换算为太阳高度和方位，再把窗框沿平行光线投到地面。日照示例使用同一套计算。 [NOAA 太阳位置参考](https://gml.noaa.gov/grad/solcalc/calcdetails.html)
+- **定位为日照按需开启。** ARKit 真北坐标用于房间分析，定位失败可重试。截图与本地调色在设备上执行。配置 HTTPS 增强服务后，只有用户在预览页确认上传，才会发送所选室内截图。 [Apple 的 ARKit 真北坐标定义](https://developer.apple.com/documentation/arkit/arconfiguration/worldalignment-swift.enum/gravityandheading)
 
-## 这个 App 能帮你做什么
+地面结果是无遮挡、无限水平地板上的直射投影估算。窗外遮挡、天气、反射和房间边界不参与计算。面积不是光照强度。
 
-- **🛋 12 种真实比例家具**：全部以真实厘米尺寸建模（餐桌 120×60、沙发 200×90、床 150×200、衣柜 120×60×200、茶几、落地灯、绿植、地毯……），底面贴地、比例真实，尺寸合不合一眼可知。
-- **📐 所见即所得的摆放**：检测到的地面以半透明材质呈现，家具落点由自动接触阴影标定，不再「悬空」；家具为程序化建模，无外部 3D 资源依赖。
-- **🪄 顺手的交互**：从底部面板选家具 → 点地面放置 → 旋转（0–360°）/ 缩放（0.1–3.0）/ 手指拖拽移动 / 删除 / 清空，关键操作带触感反馈。
-- **拍照与调色**：截取不带选择框和扫描网格的画面，在原图和本地调色之间切换，按需授权保存到相册。
-- **快捷指令**：「选择家具」打开指定家具；「打开拍照预览」从当前 AR 房间捕获布局。
+## 开发与验证
 
-## 怎么用
+打开 `decorateHelper.xcodeproj`，选择 `decorateHelper` scheme。验证环境为 Xcode 27.3、iOS 27.3 模拟器，部署目标为 iOS 17。真机使用自己的签名 Team。
 
-**首启**：点击「开始体验」，授权相机后进入扫描。
-
-**扫描主页**
-1. 在底部家具面板选一件 → 点地面放置（带触感反馈，出现黄色线框选择框）。
-2. 选中后底部切换为属性面板：旋转滑杆、缩放滑杆、删除；手指直接拖拽移动。
-3. 顶栏齿轮可再进引导页，垃圾桶清空全部。
-
-**结果页**：查看 AR 截图，选择原图或本地调色，再保存到相册或重新拍摄。
-
-## 技术栈
-
-Swift 6 + SwiftUI，ARKit（平面检测、LiDAR 网格重建）+ RealityKit（自动接触阴影）渲染；单向数据流（UI → 协调器 → 单一状态源 `FurnitureStore` → 渲染器）；iOS 17+，iPhone / iPad 通用。
-
-## 可选云端增强
-
-默认只使用设备上的 AR 渲染和 Core Image 调色。自托管服务可在 `Config/App-Info.plist` 设置 HTTPS 地址 `AIEndpointBaseURL`，并将 `AI_USE_MOCK` 设为 `false`。用户确认上传后，客户端发送包含 `image` 和 `style` 的 multipart POST，接受返回的 Base64 图片。服务端凭据请保存在服务端。
-
-## 构建与运行
-
-```bash
-open decorateHelper.xcodeproj # 直接打开，选择支持 ARKit 的 iPhone 或 iPad
+```sh
+xcodebuild -project decorateHelper.xcodeproj -scheme decorateHelper \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+  -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
 ```
 
-新增源文件后可运行 `ruby generate_xcodeproj.rb` 刷新工程（需安装 `xcodeproj` Ruby gem）。
+24 项单元测试和 2 项 UI 测试已通过。UI 测试覆盖示例流程、白天到夜间的光斑变化和模拟器降级。真机验收步骤见[验证清单](DOC/README.md)。新增源文件后可在安装 `xcodeproj` Ruby gem 的环境中运行 `ruby generate_xcodeproj.rb` 更新工程。
 
-## 文档
-
-产品与架构文档见 [`DOC/`](./DOC)：`product/PRODUCT.md`、`architecture/ARCHITECTURE.md`（类图 / 时序图见 `architecture/`）。
-
-## 许可
-
-本项目用于学习与演示。
+[架构与数据流](DOC/architecture/ARCHITECTURE.md) · [产品流程](DOC/product/PRODUCT.md)
