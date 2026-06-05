@@ -1,72 +1,23 @@
 sequenceDiagram
-    autonumber
-    actor U as 用户
-    participant RV as ScanView
-    participant C as ScanCoordinator
-    participant P as PlacementViewModel
-    participant S as FurnitureStore
+    actor User
+    participant Room as ScanCoordinator
+    participant GPS as RoomLocation
     participant AR as ARSessionManager
-    participant AV as ARView
+    participant Study as SunlightStudy
+    participant Scene as SunlightScene
 
-    %% 放置家具
-    Note over U,AV: 流程 1 — 放置家具
-    U->>RV: 底部面板选择家具
-    RV->>P: select(item)
-    P->>S: setActiveType(type)
-    U->>RV: 点击地面
-    RV->>C: placeSelected(at: transform)
-    C->>S: placeActive(at:)
-    S->>AR: addFurniture(placed)
-    AR->>AV: 生成实体 + 拖拽手势
-    S-->>C: 返回根实体
-    C->>P: didPlace(entity)
-    P->>AR: onShowSelectionBox(entity)
-    AR->>AV: 显示黄色线框
-
-    %% 选中与编辑
-    Note over U,AV: 流程 2 — 选中 / 旋转 / 缩放
-    U->>RV: 点击已放置家具
-    RV->>C: selectPlaced(entity)
-    C->>P: selectEntity(entity)
-    P->>S: select(id:)
-    P->>AR: onShowSelectionBox(entity)
-    U->>RV: 拖动旋转 / 缩放滑杆
-    RV->>P: rotateTo / scaleTo
-    P->>S: setSelectedRotation / setSelectedScale
-    S->>AR: updateFurniture(保留位置)
-    U->>AV: 手指拖拽移动
-    AR->>AV: 平移手势改写 entity.transform
-
-    %% 拍照出图
-    Note over U,AV: 流程 3 — 拍照与 AI 出图
-    U->>RV: 点击拍照
-    RV->>C: takePhoto(completion:)
-    C->>AR: setSelectionHidden(true) / setPlanesHidden(true)
-    C->>CaptureService: capture(arView)
-    CaptureService-->>C: UIImage
-    C->>AR: 恢复选择框 / 地面
-    C-->>RV: completion(true)
-    RV->>ResultView: 进入结果页
-    ResultView->>ResultViewModel: generate(from:)
-    ResultViewModel->>AIEnhanceService: enhancePreview(from:)
-    alt 端侧模型就绪
-        AIEnhanceService->>LocalAIModelService: restore(prompt:image:)
-        LocalAIModelService-->>AIEnhanceService: 真实化图
-    else 端侧未就绪 / 失败
-        AIEnhanceService->>APIClient: enhance(image)
-        APIClient-->>AIEnhanceService: 云端图
-    end
-    AIEnhanceService-->>ResultViewModel: EnhanceResult
-    ResultViewModel-->>ResultView: resultImage
-
-    %% 模型下载
-    Note over U,AV: 流程 4 — 端侧模型下载（引导页 / 结果页）
-    U->>ModelStatusCard: 点击下载
-    ModelStatusCard->>LocalAIModelService: ensureDownloaded()
-    LocalAIModelService->>ModelDownloadManager: start()
-    ModelDownloadManager-->>LocalAIModelService: onProgress(p)
-    LocalAIModelService-->>ModelStatusCard: downloadProgress
-    ModelDownloadManager-->>LocalAIModelService: onStateChange(.completed)
-    LocalAIModelService->>MultimodalInferenceEngine: load(modelURL:)
-    MultimodalInferenceEngine-->>LocalAIModelService: ready
-    LocalAIModelService-->>ModelStatusCard: status = .ready
+    User->>Room: Open sunlight workspace
+    Room->>GPS: Request authorization and location
+    GPS-->>Room: Location or recovery state
+    Room->>AR: Start room with true-north alignment
+    AR-->>Room: Floor plane and observed walls
+    User->>Room: Mark four window corners
+    Room->>AR: Raycast against the same wall
+    Room->>Study: Confirm window and adjust local time
+    Study->>Study: Compute solar position and parallel projection
+    Study-->>Room: Most recent result
+    Room->>Scene: Render guides and footprint
+    User->>Room: Switch to furniture without resetting the room
+    User->>Room: Capture the composition
+    Room->>Scene: Hide guides and keep the projected footprint
+    Room->>AR: Capture before presenting the preview

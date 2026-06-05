@@ -1,202 +1,25 @@
 classDiagram
-    direction TB
+    class ScanView
+    class ScanCoordinator
+    class ARSessionManager
+    class RoomSurfaces
+    class FurnitureStore
+    class SunlightStudy
+    class RoomLocation
+    class WindowPolygon
+    class ComputeSunlightUseCase
+    class SunlightScene
+    class ResultViewModel
 
-    %% 入口与路由
-    class DecorateHelperApp
-    class AppRootView
-    class DependencyContainer {
-        +apiClient: APIClient
-        +captureService: CaptureService
-        +localModel: LocalAIModelService
-    }
-
-    %% 协调层
-    class ScanCoordinator {
-        +ar: ARSessionManager
-        +store: FurnitureStore
-        +placement: PlacementViewModel
-        +panel: FurniturePanelViewModel
-        +localModel: LocalAIModelService
-        +client: APIClient
-        +capturer: CaptureService
-        +selectPlaced(_:)
-        +placeSelected(at:)
-        +takePhoto(completion:)
-    }
-
-    %% 状态层（单一真相源）
-    class FurnitureStore {
-        +items: [PlacedFurniture]
-        +selectedID: UUID?
-        +activeType: FurnitureType
-        +placeActive(at:)
-        +select(id:)
-        +setSelectedRotation(degrees:)
-        +setSelectedScale(_:)
-        +deleteSelected()
-        +clearAll()
-    }
-    class FurnitureSceneRenderer {
-        <<protocol>>
-        +addFurniture(_:) ModelEntity
-        +updateFurniture(_:)
-        +removeFurniture(id:)
-        +clearFurniture()
-        +entity(for:) ModelEntity?
-        +id(for:) UUID?
-    }
-
-    %% 渲染层
-    class ARSessionManager {
-        +arView: ARView
-        +isScanning: Bool
-        +planeCount: Int
-        +addFurniture(_:) ModelEntity
-        +updateFurniture(_:)
-        +removeFurniture(id:)
-        +clearFurniture()
-        +showSelectionBox(for:)
-        +hideSelectionBox()
-        +furnitureEntity(at:) ModelEntity?
-    }
-
-    %% 视图模型
-    class PlacementViewModel {
-        +selectedItem: FurnitureItem?
-        +rotationDeg: Double
-        +scaleFactor: Double
-        +items: [PlacedFurniture]
-        +hasSelection: Bool
-        +select(_:)
-        +selectEntity(_:)
-        +deselect()
-        +rotateTo(degrees:)
-        +scaleTo(factor:)
-    }
-    class FurniturePanelViewModel {
-        +allItems: [FurnitureItem]
-    }
-    class ResultViewModel {
-        +resultImage: UIImage?
-        +isProcessing: Bool
-        +isFallback: Bool
-        +generate(from:)
-        +save()
-    }
-
-    %% 家具领域
-    class FurnitureType {
-        <<enum>>
-        +displayName
-        +icon: String
-        +isSmall: Bool
-    }
-    class FurnitureItem {
-        +type: FurnitureType
-        +displayName: String
-        +icon: String
-        +color: UIColor
-        +dimensions: Dimensions
-        +buildEntity() ModelEntity
-    }
-    class FurnitureCatalog {
-        +allItems: [FurnitureItem]
-        +item(for:) FurnitureItem?
-    }
-    class PlacedFurniture {
-        +type: FurnitureType
-        +item: FurnitureItem
-        +transform: FurnitureTransform
-    }
-    class FurnitureTransform {
-        +position: SIMD3<Float>
-        +yawRadians: Float
-        +scale: Float
-    }
-    class Dimensions {
-        +widthCm/depthCm/heightCm
-        +sizeInMeters()
-    }
-
-    %% 服务层
-    class LocalAIModelService {
-        +status: ModelStatus
-        +downloadProgress: Double
-        +isReady: Bool
-        +ensureDownloaded()
-        +pauseDownload()
-        +cancelDownload()
-        +restore(prompt:inputImage:) UIImage
-    }
-    class ModelDownloadManager {
-        +state: State
-        +start()
-        +pause()
-        +cancel()
-    }
-    class MultimodalInferenceEngine {
-        <<protocol>>
-        +load(modelURL:)
-        +restore(prompt:inputImage:) UIImage
-    }
-    class StubMultimodalInferenceEngine
-    class AIEnhanceService {
-        +enhancePreview(from:) EnhanceResult
-    }
-    class APIClient {
-        +enhance(_:) UIImage
-    }
-    class CaptureService {
-        +capture(_:) UIImage?
-    }
-    class AppSettings {
-        +hasSeenGuide: Bool
-        +preferLocalModel: Bool
-    }
-    class IntentHandling {
-        +handle(_:)
-    }
-
-    %% 关系
-    DecorateHelperApp --> AppRootView
-    AppRootView --> DependencyContainer
-    AppRootView --> LaunchView
-    AppRootView --> ScanView
-    DependencyContainer --> APIClient
-    DependencyContainer --> CaptureService
-    DependencyContainer --> LocalAIModelService
-
+    ScanView --> ScanCoordinator
+    ScanView --> ResultViewModel
     ScanCoordinator --> ARSessionManager
     ScanCoordinator --> FurnitureStore
-    ScanCoordinator --> PlacementViewModel
-    ScanCoordinator --> FurniturePanelViewModel
-    ScanCoordinator --> LocalAIModelService
-    ScanCoordinator --> APIClient
-    ScanCoordinator --> CaptureService
-
-    FurnitureStore ..|> FurnitureSceneRenderer : 使用
-    ARSessionManager ..|> FurnitureSceneRenderer : 实现
-    FurnitureStore --> PlacedFurniture
-    ScanCoordinator --> FurnitureStore
-    PlacementViewModel --> FurnitureStore
-    FurniturePanelViewModel --> FurnitureCatalog
-
-    FurnitureStore --> FurnitureSceneRenderer
-    ARSessionManager --> FurnitureItem : buildEntity
-    FurnitureItem --> Dimensions
-    PlacedFurniture --> FurnitureItem
-    PlacedFurniture --> FurnitureTransform
-    FurnitureCatalog --> FurnitureItem
-    FurnitureCatalog --> FurnitureType
-
-    LocalAIModelService --> ModelDownloadManager
-    LocalAIModelService --> MultimodalInferenceEngine
-    MultimodalInferenceEngine <|.. StubMultimodalInferenceEngine
-    AIEnhanceService --> APIClient
-    AIEnhanceService --> CaptureService
-    AIEnhanceService --> LocalAIModelService
-    ResultViewModel --> AIEnhanceService
-    ResultViewModel --> LocalAIModelService
-
-    IntentHandling --> ScanCoordinator : 触发
-    AppSettings ..> AppRootView : 决定引导页
+    ScanCoordinator --> SunlightStudy
+    ScanCoordinator --> RoomLocation
+    ScanCoordinator --> SunlightScene
+    ARSessionManager --> RoomSurfaces
+    FurnitureStore --> ARSessionManager : render transforms
+    SunlightStudy --> WindowPolygon
+    SunlightStudy --> ComputeSunlightUseCase
+    SunlightScene --> ARSessionManager : same room coordinates
